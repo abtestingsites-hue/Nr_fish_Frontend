@@ -3,7 +3,7 @@ import { useAppContext } from '../../Context/AppContext';
 import toast from 'react-hot-toast';
 import { Plus, Trash2, Power, Tag, Calendar, ShoppingBag } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import CreateCouponModal from '../../Components/seller/CreateCouponModal';
+import CreateCouponModal from '../../Components/Seller/CreateCouponModal';
 import { FishSkeletonLoader } from '../../Components/LoadingScreen';
 
 const Coupons = () => {
