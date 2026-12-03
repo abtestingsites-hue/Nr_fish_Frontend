@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* 1. Register BeautyMountains Font (A-Z & a-z; digits/spaces/punctuation use Outfit for clean legibility) */
+@font-face {
+  font-family: 'BeautyMountains';
+  src: url('/Font/BeautyMountainsPersonalUse-od7z.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0041-005A, U+0061-007A;
+}
+
+@theme {
+  --color-primary: #0f3d2e;
+  /* Deep Sea Green */
+  --color-primary-light: #2f7d32;
+  /* Fresh Leaf Green */
+  --color-accent: #facc15;
+  /* Accent Yellow */
+  --color-hero-bg: #111111;
+  --color-page-bg: #ffffff;
+  --color-card-bg: #ffffff;
+  --color-text-heading: #111827;
+  /* gray-900 */
+  --color-text-body: #4b5563;
+  /* gray-600 */
+
+  --font-sans: "BeautyMountains", "Outfit", sans-serif;
+  --font-display: "BeautyMountains", "Outfit", sans-serif;
+
+  /* Lift small text scales so script typography remains crisp and legible */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.55;
+  --text-sm: 0.975rem;
+  --text-sm--line-height: 1.6;
+}
+
+* {
+  scroll-behavior: smooth;
+}
+
+/* Eliminate accidental blinking text cursor on non-editable headings, cards, and layout blocks */
+*:not(input):not(textarea):not([contenteditable="true"]) {
+  caret-color: transparent;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: auto;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-page-bg);
+    color: var(--color-text-body);
+    font-family: "BeautyMountains", "Outfit", sans-serif;
+    font-size: 16px;
+    word-spacing: 0.24em;
+    letter-spacing: 0.025em;
+    line-height: 1.65;
+  }
+
+  /* Golden Ratio Modular Type Scale (Base 16px -> H3 ~26px -> H2 ~42px -> H1 ~68px) */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "BeautyMountains", "Outfit", sans-serif;
+    font-weight: 600;
+    word-spacing: 0.28em;
+    letter-spacing: 0.025em;
+    line-height: 1.45;
+  }
+
+  :where(h1) {
+    font-size: clamp(2.125rem, 4.8vw, 4.25rem);
+  }
+
+  :where(h2) {
+    font-size: clamp(1.625rem, 3.1vw, 2.625rem);
+  }
+
+  :where(h3) {
+    font-size: clamp(1.1875rem, 2vw, 1.625rem);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6):not([class*="text-"]) {
+    color: var(--color-text-heading);
+  }
+}
+
+/* 2. Scoped Font Classes */
+.customer-font {
+  font-family: "BeautyMountains", "Outfit", sans-serif;
+  word-spacing: 0.24em;
+  letter-spacing: 0.025em;
+  line-height: 1.65;
+}
+
+.admin-font {
+  font-family: "BeautyMountains", "Outfit", sans-serif;
+  word-spacing: 0.2em;
+  letter-spacing: 0.02em;
+  line-height: 1.55;
+}
+
+.admin-font h1,
+.admin-font h2,
+.admin-font h3,
+.admin-font h4,
+.admin-font h5,
+.admin-font h6 {
+  font-family: "BeautyMountains", "Outfit", sans-serif;
+  word-spacing: 0.24em;
+  letter-spacing: 0.025em;
+}
+
+.brand-font {
+  font-family: "BeautyMountains", "Outfit", sans-serif;
+  word-spacing: 0.26em;
+  letter-spacing: 0.025em;
+  line-height: 1.45;
+}
+
+/* Custom Utilities if needed */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
