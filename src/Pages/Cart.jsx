@@ -2,9 +2,12 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useAppContext } from '../Context/AppContext';
 import { assets } from '../assets/assets';
 import toast from 'react-hot-toast';
-import { Tag, X, CheckCircle, Percent, Gift, Zap } from 'lucide-react';
+import { Tag, X, CheckCircle, Percent, Gift, Zap, Info, Fish, AlertTriangle } from 'lucide-react';
 import LoadingScreen from '../Components/LoadingScreen';
 import DeliverySlotPicker, { validateDeliverySlot } from '../Components/DeliverySlotPicker';
+import WeightInfoModal from '../Components/WeightInfoModal';
+import QrPaymentModal from '../Components/QrPaymentModal';
+import { formatGrams, getWeightAndFishSummary } from '../utils/productCutUtils';
 import confetti from 'canvas-confetti';
 import { motion, AnimatePresence } from 'framer-motion';
 import { load } from '@cashfreepayments/cashfree-js';
@@ -32,6 +35,31 @@ function Cart() {
   const [scheduledTime, setScheduledTime] = useState("");
   const [slotError, setSlotError] = useState(false);
   const [couponLoading, setCouponLoading] = useState(false);
+  const [weightModalState, setWeightModalState] = useState({
+    isOpen: false,
+    product: null,
+    qty: 1,
+    cutName: ''
+  });
+  const [qrPaymentData, setQrPaymentData] = useState(null);
+
+  const isScheduledDelivery = deliveryMode === 'schedule';
+
+  // Enforce Online Payment Only whenever Scheduled Delivery is selected
+  useEffect(() => {
+    if (isScheduledDelivery && paymentOption !== 'Online') {
+      setPaymentOption('Online');
+      toast('Scheduled delivery accepts Online Payment only.', { icon: '💳' });
+    }
+  }, [isScheduledDelivery, paymentOption]);
+
+  const getSelectedCutsMap = () => {
+    try {
+      return JSON.parse(localStorage.getItem('nr_selected_cuts') || '{}');
+    } catch {
+      return {};
+    }
+  };
 
   // Cashfree SDK Initialization
   const cashfreeRef = useRef(null);
@@ -179,14 +207,25 @@ function Cart() {
       }
       setSlotError(false);
 
+      if (isScheduledDelivery && paymentOption !== "Online") {
+        setPaymentOption("Online");
+        return toast.error("Scheduled delivery supports Online Payment only (no Cash on Delivery).");
+      }
+
       setLoading(true);
 
+      const selectedCutsMap = getSelectedCutsMap();
       const orderPayload = {
         userId: user.id,
-        items: cartArray.map(item => ({
-          product: item.id,
-          quantity: item.quantity
-        })),
+        items: cartArray.map(item => {
+          const itemSummary = getWeightAndFishSummary(item, item.quantity);
+          return {
+            product: item.id,
+            quantity: item.quantity,
+            ...(selectedCutsMap[item.id] ? { cutType: selectedCutsMap[item.id] } : {}),
+            weightNote: `${itemSummary.orderedLabel} | ${itemSummary.fishCoveredDisplay}${item.quantity > 1 ? ` | Est over-wt ${itemSummary.overWeightRange}` : ''}`
+          };
+        }),
         address: selectedAddress.id,
         couponCode: appliedCoupon ? appliedCoupon.code : null,
         // Send offer details if needed by backend, or backend re-calculates
@@ -226,7 +265,11 @@ function Cart() {
           // 2. Initialize Payment Gateway Session
           const { data: payData } = await axios.post('/api/payment/initialize', { orderId: order.id });
 
-          if (payData.success) {
+          if (payData.success && payData.mode === "whatsapp_qr") {
+            setQrPaymentData(payData);
+            toast.success(payData.message || "Payment QR sent to WhatsApp!");
+            setLoading(false);
+          } else if (payData.success) {
             const checkoutOptions = {
               paymentSessionId: payData.payment_session_id,
               redirectTarget: "_self",
@@ -460,8 +503,48 @@ function Cart() {
                       {product.name}
                     </p>
                     <p className="text-sm text-gray-500">
-                      Weight: {product.weight || "N/A"}
+                      Pack Weight: {product.weight || formatGrams(getWeightAndFishSummary(product, 1).baseGrams)}
+                      {product.minimum_wastage ? ` • Min. Wastage: ${product.minimum_wastage}` : ''}
                     </p>
+                    {getSelectedCutsMap()[product.id] && (
+                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#0f3d2e] border border-emerald-200 text-xs font-bold">
+                        Cut: {getSelectedCutsMap()[product.id]}
+                      </span>
+                    )}
+
+                    {(() => {
+                      const itemSummary = getWeightAndFishSummary(product, product.quantity);
+                      return (
+                        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50/90 text-[#0f3d2e] border border-emerald-200/80 font-semibold">
+                            <Fish size={12} />
+                            {itemSummary.orderedLabel} ≈ {itemSummary.fishCoveredDisplay}
+                          </span>
+                          {product.quantity > 1 && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                              <AlertTriangle size={12} />
+                              May over-weigh ({itemSummary.overWeightRange})
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setWeightModalState({
+                                isOpen: true,
+                                product,
+                                qty: product.quantity,
+                                cutName: getSelectedCutsMap()[product.id] || ''
+                              })
+                            }
+                            aria-label={`View weight info for ${product.name}`}
+                            className="inline-flex items-center gap-1 text-[#0284c7] hover:underline font-bold cursor-pointer"
+                          >
+                            <Info size={13} />
+                            Weight Info
+                          </button>
+                        </div>
+                      );
+                    })()}
 
                     <div className="flex items-center gap-3 mt-2">
                       <span className="text-sm text-gray-500">Qty</span>
@@ -580,14 +663,28 @@ function Cart() {
 
           <h3 className="text-2xl font-semibold">Payment Summary</h3>
 
-          <CustomDropdown
-            value={paymentOption}
-            onChange={setPaymentOption}
-            options={[
-              { value: "COD", label: "Cash On Delivery" },
-              { value: "Online", label: "Online Payment" }
-            ]}
-          />
+          <div className="space-y-2">
+            <CustomDropdown
+              value={isScheduledDelivery ? "Online" : paymentOption}
+              onChange={(val) => {
+                if (isScheduledDelivery && val === "COD") return;
+                setPaymentOption(val);
+              }}
+              options={
+                isScheduledDelivery
+                  ? [{ value: "Online", label: "Online Payment · WhatsApp QR (Required for Scheduled)" }]
+                  : [
+                      { value: "COD", label: "Cash On Delivery" },
+                      { value: "Online", label: "Online Payment (WhatsApp Dynamic QR)" }
+                    ]
+              }
+            />
+            {isScheduledDelivery && (
+              <p className="text-xs font-semibold text-[#0f3d2e] bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl">
+                Scheduled deliveries accept Online Payment only (Cash on Delivery unavailable).
+              </p>
+            )}
+          </div>
 
           {/* COUPON SECTION */}
           <div className="space-y-3">
@@ -702,6 +799,34 @@ function Cart() {
 
         </aside>
       </div>
+
+      <WeightInfoModal
+        isOpen={weightModalState.isOpen}
+        onClose={() => setWeightModalState((prev) => ({ ...prev, isOpen: false }))}
+        product={weightModalState.product}
+        qty={weightModalState.qty}
+        cutName={weightModalState.cutName}
+      />
+
+      <QrPaymentModal
+        isOpen={Boolean(qrPaymentData)}
+        paymentData={qrPaymentData}
+        currency={currency}
+        axios={axios}
+        onResendSuccess={(updated) => setQrPaymentData((prev) => ({ ...prev, ...updated }))}
+        onSubmitted={() => {
+          setQrPaymentData(null);
+          setCartItems({});
+          navigate('/my-orders');
+          scrollTo(0, 0);
+        }}
+        onPayLater={() => {
+          setQrPaymentData(null);
+          setCartItems({});
+          navigate('/my-orders');
+          scrollTo(0, 0);
+        }}
+      />
     </div>
   );
 }

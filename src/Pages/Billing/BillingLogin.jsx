@@ -4,6 +4,7 @@ import { useAppContext } from '../../Context/AppContext';
 import toast from 'react-hot-toast';
 import { Receipt, Mail, Lock, ArrowRight, Loader } from 'lucide-react';
 import AuthCardShell from '../../Components/AuthCardShell';
+import GoogleSignInButton from '../../Components/GoogleSignInButton';
 
 function BillingLogin() {
   const { axios } = useAppContext();
@@ -34,6 +35,23 @@ function BillingLogin() {
       }
     } catch (error) {
       toast.error(error.response?.data?.message || error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBillingGoogleLogin = async (credential) => {
+    setLoading(true);
+    try {
+      const { data } = await axios.post('/api/seller/billing-google-login', { credential });
+      if (data.success) {
+        toast.success(data.message || 'Billing Portal Logged In');
+        navigate('/billing');
+      } else {
+        toast.error(data.message || 'Unauthorized Google account');
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Google login failed');
     } finally {
       setLoading(false);
     }
@@ -97,6 +115,12 @@ function BillingLogin() {
             </>
           )}
         </button>
+
+        <GoogleSignInButton
+          onCredential={handleBillingGoogleLogin}
+          disabled={loading}
+          dividerLabel="or staff Google sign in"
+        />
       </form>
     </AuthCardShell>
   );

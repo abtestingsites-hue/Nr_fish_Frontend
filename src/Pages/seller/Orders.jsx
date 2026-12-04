@@ -64,13 +64,18 @@ function Orders() {
   // Admin Live Rider Tracking Modal State
   const [trackingOrder, setTrackingOrder] = useState(null);
   const [orderNotifications, setOrderNotifications] = useState([]);
+  const [scheduledAlerts, setScheduledAlerts] = useState([]);
 
   async function openAdminTracker(ord) {
     setTrackingOrder(ord);
     setOrderNotifications([]);
+    setScheduledAlerts([]);
     try {
       const { data } = await axios.get(`/api/order/notifications/${ord.order_id}`);
-      if (data.success) setOrderNotifications(data.notifications || []);
+      if (data.success) {
+        setOrderNotifications(data.notifications || []);
+        setScheduledAlerts(data.scheduledAlerts || []);
+      }
     } catch {
       // Non-blocking
     }
@@ -155,6 +160,7 @@ function Orders() {
       case 'Delivered': return <CheckCircle className="w-4 h-4" />;
       case 'Cancelled': return <XCircle className="w-4 h-4" />;
       case 'Out for Delivery': return <Truck className="w-4 h-4" />;
+      case 'Packed': return <Package className="w-4 h-4" />;
       case 'Processing': return <Loader className="w-4 h-4 animate-spin" />;
       default: return <Clock className="w-4 h-4" />;
     }
@@ -229,7 +235,7 @@ function Orders() {
 
           {/* STATUS FILTER TABS */}
           <div className="flex flex-wrap gap-2">
-            {['All', 'Order Placed', 'Processing', 'Out for Delivery', 'Delivered', 'Cancelled'].map((status) => (
+            {['All', 'Order Placed', 'Processing', 'Packed', 'Out for Delivery', 'Delivered', 'Cancelled'].map((status) => (
               <button
                 key={status}
                 onClick={() => setFilterStatus(status)}
@@ -420,6 +426,7 @@ function Orders() {
                         >
                           <option value="Order Placed">Order Placed</option>
                           <option value="Processing">Processing</option>
+                          <option value="Packed">Packed</option>
                           <option value="Out for Delivery">Out for Delivery</option>
                           <option value="Delivered">Delivered</option>
                           <option value="Cancelled">Cancelled</option>
@@ -432,17 +439,15 @@ function Orders() {
                     </div>
 
                     <div className="flex flex-wrap gap-3 ml-auto">
-                      {/* LIVE RIDER LOCATION & 360 VIDEO TRACKING BUTTON */}
-                      {(order.delivery_partner_id || order.delivery_agent_name) && (
-                        <button
-                          type="button"
-                          onClick={() => openAdminTracker(order)}
-                          className="bg-[#0f3d2e] hover:bg-[#134e3b] text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 shadow-sm cursor-pointer transition"
-                        >
-                          <Navigation size={15} className="text-[#42cbf5]" />
-                          Track Rider Location
-                        </button>
-                      )}
+                      {/* LIVE RIDER & SMS/WHATSAPP NOTIFICATION TRACKER BUTTON */}
+                      <button
+                        type="button"
+                        onClick={() => openAdminTracker(order)}
+                        className="bg-[#0f3d2e] hover:bg-[#134e3b] text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 shadow-sm cursor-pointer transition"
+                      >
+                        <MessageSquare size={15} className="text-[#42cbf5]" />
+                        {(order.delivery_partner_id || order.delivery_agent_name) ? 'Track Rider & Alerts' : 'SMS / WhatsApp Alerts'}
+                      </button>
 
                       {/* ASSIGN PARTNER BUTTON */}
                       {!order.delivery_partner_id && order.status !== 'Delivered' && order.status !== 'Cancelled' && (
@@ -473,10 +478,17 @@ function Orders() {
                             </button>
                           ) : order.status === 'Processing' ? (
                             <button
+                              onClick={() => updateOrderStatus(order.order_id, 'Packed')}
+                              className="bg-amber-400 text-black px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-amber-500 shadow-md transition-all active:scale-95 flex items-center gap-2"
+                            >
+                              <Package size={16} /> Mark Packed
+                            </button>
+                          ) : order.status === 'Packed' ? (
+                            <button
                               onClick={() => updateOrderStatus(order.order_id, 'Out for Delivery')}
                               className="bg-[#42cbf5] text-black px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-[#1dc1f2] shadow-md shadow-blue-100 transition-all active:scale-95 flex items-center gap-2"
                             >
-                              <Package size={16} /> Ship Order
+                              <Truck size={16} /> Ship Order
                             </button>
                           ) : order.status === 'Out for Delivery' ? (
                             <button
@@ -683,11 +695,33 @@ function Orders() {
                     )}
                   </div>
 
-                  {/* Customer SMS & WhatsApp Dispatch Log */}
+                  {/* Customer SMS & WhatsApp Dispatch Log + Scheduled Reminders */}
                   <div className="bg-slate-50 rounded-2xl p-4 border border-gray-200 space-y-3">
                     <h4 className="text-sm font-bold text-gray-900 flex items-center gap-2">
                       <MessageSquare size={16} className="text-[#0284c7]" /> SMS & WhatsApp Notifications
                     </h4>
+
+                    {scheduledAlerts.length > 0 && (
+                      <div className="p-2.5 rounded-xl bg-amber-50/90 border border-amber-200 space-y-1.5">
+                        <p className="text-[11px] font-bold text-amber-900 uppercase tracking-wider">
+                          Scheduled Reminder Timeline (6h / 3h / Slot Dispatch)
+                        </p>
+                        {scheduledAlerts.map((sa) => (
+                          <div key={sa.id} className="flex items-center justify-between text-[11px] text-amber-950 bg-white/80 px-2.5 py-1 rounded-lg border border-amber-200/70">
+                            <span className="font-semibold">{sa.alert_type.replace('SCHEDULED_', '')}</span>
+                            <span className="text-gray-500">{new Date(sa.trigger_at).toLocaleString()}</span>
+                            <span className={`font-bold px-2 py-0.5 rounded-full text-[10px] ${
+                              sa.status === 'SENT' ? 'bg-emerald-100 text-[#0f3d2e]' :
+                              sa.status === 'CANCELLED' ? 'bg-red-100 text-red-700' :
+                              'bg-sky-100 text-[#0284c7]'
+                            }`}>
+                              {sa.status}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     {orderNotifications.length === 0 ? (
                       <p className="text-xs text-gray-500 py-6 text-center">
                         No SMS/WhatsApp alerts logged yet for this order.

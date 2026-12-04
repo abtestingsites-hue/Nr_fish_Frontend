@@ -2,6 +2,7 @@
 import { assets, categories } from '../../assets/assets';
 import { useAppContext } from '../../Context/AppContext';
 import toast from 'react-hot-toast';
+import CutOptionsEditor from '../../Components/Seller/CutOptionsEditor';
  
  function AddProduct() {
 
@@ -11,6 +12,9 @@ import toast from 'react-hot-toast';
     const [category, setCategory] = useState('');
     const [price, setPrice] = useState('');
     const [offerPrice, setOfferPrice] = useState('');
+    const [weight, setWeight] = useState('');
+    const [minimumWastage, setMinimumWastage] = useState('');
+    const [cutTypes, setCutTypes] = useState([]);
     const {axios, startLoading, stopLoading} = useAppContext();
 
   async function onSubmitHandler(event) {
@@ -30,7 +34,10 @@ import toast from 'react-hot-toast';
     description: description.trim().split('\n').filter(line => line.trim() !== ''),
     category,
     price,
-    offerPrice
+    offerPrice,
+    weight,
+    minimumWastage,
+    cutTypes
   };
 
   const formData = new FormData();
@@ -50,6 +57,9 @@ import toast from 'react-hot-toast';
       setCategory('');
       setPrice('');
       setOfferPrice('');
+      setWeight('');
+      setMinimumWastage('');
+      setCutTypes([]);
       setFiles([]);
     } else {
       toast.error(data.message);
@@ -113,6 +123,19 @@ import toast from 'react-hot-toast';
                 id="offer-price" type="number" placeholder="0" className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40" required />
             </div>
         </div>
+        <div className="flex items-center gap-5 flex-wrap">
+            <div className="flex-1 flex flex-col gap-1 min-w-[180px]">
+                <label className="text-base font-medium" htmlFor="minimum-wastage">Product Minimum Wastage</label>
+                <input onChange={(e)=> setMinimumWastage(e.target.value)} value={minimumWastage}
+                id="minimum-wastage" type="text" placeholder="Ex. 15% - 20% trim" className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40" />
+            </div>
+            <div className="flex-1 flex flex-col gap-1 min-w-[180px]">
+                <label className="text-base font-medium" htmlFor="product-weight">Net Weight / Pack Info</label>
+                <input onChange={(e)=> setWeight(e.target.value)} value={weight}
+                id="product-weight" type="text" placeholder="Ex. 500g" className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40" />
+            </div>
+        </div>
+        <CutOptionsEditor selectedCuts={cutTypes} setSelectedCuts={setCutTypes} />
         <button className="cursor-pointer hover:bg-primary-dull px-8 py-2.5 bg-primary text-white font-medium rounded">ADD</button>
     </form>
 </div>

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useAppContext } from '../Context/AppContext';
 import toast from 'react-hot-toast';
-import { useLocation } from 'react-router-dom';
-import { User, Mail, Phone, Lock, KeyRound, ArrowRight, X } from 'lucide-react';
+import { useLocation, Link } from 'react-router-dom';
+import { User, Mail, Phone, Lock, KeyRound, ArrowRight, X, ShieldCheck, CheckSquare } from 'lucide-react';
 import { assets } from '../assets/assets';
-
+import GoogleSignInButton from './GoogleSignInButton';
 
 function Login() {
   const { setShowUserLogin, axios, navigate, fetchUser } = useAppContext();
@@ -16,10 +16,49 @@ function Login() {
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
 
+  // Required customer acceptance checkboxes for account creation ONLY
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [acceptCancellation, setAcceptCancellation] = useState(false);
+  const [acceptObligations, setAcceptObligations] = useState(false);
+  const allPoliciesAccepted = acceptTerms && acceptCancellation && acceptObligations;
+
   // OTP States
   const [otp, setOtp] = useState("");
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [otpMobile, setOtpMobile] = useState("");
+
+  const toggleAllPolicies = () => {
+    const next = !allPoliciesAccepted;
+    setAcceptTerms(next);
+    setAcceptCancellation(next);
+    setAcceptObligations(next);
+  };
+
+  async function handleGoogleLogin(credential) {
+    if (state === 'register' && !allPoliciesAccepted) {
+      return toast.error("Please accept all Terms, Cancellation Policy, and Customer Obligations first.");
+    }
+    try {
+      const { data } = await axios.post('/api/user/google-login', {
+        credential,
+        ...(state === 'register' ? { acceptedPolicies: allPoliciesAccepted } : {}),
+      });
+      if (data.success) {
+        await fetchUser();
+        setShowUserLogin(false);
+        toast.success(data.message || "Signed in with Google");
+        if (location.state?.from) {
+          navigate(location.state.from);
+        } else {
+          navigate('/');
+        }
+      } else {
+        toast.error(data.message || "Google sign-in failed");
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message || "Google sign-in failed");
+    }
+  }
 
   async function onSubmitHandler(event) {
     try {
@@ -28,7 +67,6 @@ function Login() {
       // --- LOGIN WITH OTP FLOW ---
       if (state === "login-otp") {
         if (!isOtpSent) {
-          // Send OTP
           if (otpMobile.length !== 10) {
             toast.error("Please enter a valid 10-digit mobile number");
             return;
@@ -41,7 +79,6 @@ function Login() {
             toast.error(data.message);
           }
         } else {
-          // Verify OTP
           const { data } = await axios.post('/api/user/login-otp-verify', { mobile: otpMobile, otp });
           if (data.success) {
             await fetchUser();
@@ -59,17 +96,21 @@ function Login() {
         return;
       }
 
-      // --- STANDARD LOGIN / REGISTER FLOW ---
+      // --- CUSTOMER ACCOUNT REGISTRATION GUARD ---
       if (state === "register") {
         if (mobile.length !== 10) {
           toast.error("Mobile number must be 10 digits");
+          return;
+        }
+        if (!allPoliciesAccepted) {
+          toast.error("Please read and accept all Terms, Cancellation Policy, and Customer Obligations to create your account.");
           return;
         }
       }
 
       const payload = state === "login"
         ? { email, password }
-        : { name, email, mobile, password };
+        : { name, email, mobile, password, acceptedPolicies: allPoliciesAccepted };
 
       const { data } = await axios.post(`/api/user/${state}`, payload);
 
@@ -83,7 +124,6 @@ function Login() {
         } else {
           navigate('/');
         }
-
       } else {
         toast.error(data.message);
       }
@@ -93,14 +133,14 @@ function Login() {
   }
 
   return (
-    <div onClick={() => setShowUserLogin(false)} className='fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm text-sm text-gray-600'>
+    <div onClick={() => setShowUserLogin(false)} className='fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm text-sm text-gray-600'>
       <form
         onSubmit={onSubmitHandler}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-white/98 rounded-3xl shadow-[0_24px_70px_rgba(0,0,0,0.4)] border border-white/30 overflow-hidden animate-fade-in-up"
+        className="w-full max-w-md max-h-[92vh] flex flex-col bg-white/98 rounded-3xl shadow-[0_24px_70px_rgba(0,0,0,0.4)] border border-white/30 overflow-hidden animate-fade-in-up"
       >
         {/* Top Ocean-Emerald Brand Header matching AuthCardShell */}
-        <div className="bg-gradient-to-r from-[#0f3d2e] to-[#134e3b] px-6 py-5 text-white flex items-center justify-between border-b border-white/10">
+        <div className="bg-gradient-to-r from-[#0f3d2e] to-[#134e3b] px-6 py-4 text-white flex items-center justify-between border-b border-white/10 shrink-0">
           <div className="flex items-center gap-3">
             <img
               src={assets.Logo}
@@ -124,15 +164,15 @@ function Login() {
           </button>
         </div>
 
-        {/* Form Body */}
-        <div className="p-6 sm:p-7 space-y-4">
+        {/* Scrollable Form Body */}
+        <div className="p-6 sm:p-7 space-y-4 overflow-y-auto custom-scrollbar">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-bold text-gray-900">
-                {state === "login" ? "Welcome Back" : state === "register" ? "Create Account" : "OTP Sign In"}
+                {state === "login" ? "Welcome Back" : state === "register" ? "Create Customer Account" : "OTP Sign In"}
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
-                {state === "login" ? "Sign in to order fresh coastal catch." : state === "register" ? "Join for faster express checkout." : "Verify quickly with a 6-digit SMS code."}
+                {state === "login" ? "Sign in to order fresh coastal catch." : state === "register" ? "Customer registration · Accept all policies to register." : "Verify quickly with a 6-digit SMS code."}
               </p>
             </div>
             <div className="w-10 h-10 rounded-2xl bg-[#42cbf5]/15 text-[#0f3d2e] flex items-center justify-center shrink-0">
@@ -142,16 +182,16 @@ function Login() {
 
           {/* REGISTER FIELDS */}
           {state === "register" && (
-            <div className="space-y-3.5">
+            <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Full Name</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Full Name</label>
                 <div className="relative">
                   <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input onChange={(e) => setName(e.target.value)} value={name} placeholder="Enter your full name" className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-[#42cbf5] focus:ring-2 focus:ring-[#42cbf5]/25 outline-none text-sm font-medium text-gray-800 transition-all" type="text" required />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Mobile Number</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Mobile Number</label>
                 <div className="relative">
                   <Phone className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input onChange={(e) => {
@@ -165,9 +205,9 @@ function Login() {
 
           {/* STANDARD LOGIN FIELDS */}
           {(state === "login" || state === "register") && (
-            <div className="space-y-3.5">
+            <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
                   {state === "login" ? "Email or Mobile Number" : "Email Address"}
                 </label>
                 <div className="relative">
@@ -177,12 +217,77 @@ function Login() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Password</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Password</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input onChange={(e) => setPassword(e.target.value)} value={password} placeholder="••••••••" className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-[#42cbf5] focus:ring-2 focus:ring-[#42cbf5]/25 outline-none text-sm font-medium text-gray-800 transition-all" type="password" required />
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* MANDATORY TERMS & POLICIES ACCEPTANCE (Account Creation Only) */}
+          {state === "register" && (
+            <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/75 to-sky-50/60 p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-emerald-200/70 pb-2">
+                <span className="text-xs font-bold text-[#0f3d2e] flex items-center gap-1.5">
+                  <ShieldCheck size={14} className="text-[#0284c7]" />
+                  Accept All Policies (Required)
+                </span>
+                <button
+                  type="button"
+                  onClick={toggleAllPolicies}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0284c7] hover:text-[#0f3d2e] cursor-pointer"
+                >
+                  <CheckSquare size={12} />
+                  <span>{allPoliciesAccepted ? 'Uncheck All' : 'Accept All'}</span>
+                </button>
+              </div>
+
+              <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={acceptTerms}
+                  onChange={(e) => setAcceptTerms(e.target.checked)}
+                  className="mt-0.5 accent-[#0f3d2e] cursor-pointer"
+                />
+                <span>
+                  I confirm I am 18+ and accept the NR Fish Market{' '}
+                  <Link
+                    to="/terms-and-conditions"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-[#0284c7] underline"
+                  >
+                    Terms & Privacy Policy
+                  </Link>
+                  .
+                </span>
+              </label>
+
+              <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={acceptCancellation}
+                  onChange={(e) => setAcceptCancellation(e.target.checked)}
+                  className="mt-0.5 accent-[#0f3d2e] cursor-pointer"
+                />
+                <span>
+                  I accept the <strong>Cancellation Policy</strong>: Scheduled orders cancelled <strong>≥ 6 hrs</strong> before delivery receive <strong>100% refund</strong>; cancelled <strong>before 3 hrs</strong> (3–6 hrs) receive <strong>50% refund</strong>.
+                </span>
+              </label>
+
+              <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={acceptObligations}
+                  onChange={(e) => setAcceptObligations(e.target.checked)}
+                  className="mt-0.5 accent-[#0f3d2e] cursor-pointer"
+                />
+                <span>
+                  I accept <strong>Customer Obligations</strong> (authentic address/details, minor cut weight variance, and lawful usage).
+                </span>
+              </label>
             </div>
           )}
 
@@ -226,10 +331,24 @@ function Login() {
             </div>
           )}
 
-          <button className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#0f3d2e] to-[#134e3a] hover:from-[#134e3a] hover:to-[#0f3d2e] text-white font-bold text-sm shadow-lg shadow-[#0f3d2e]/20 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98]">
+          <button
+            disabled={state === "register" && !allPoliciesAccepted}
+            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#0f3d2e] to-[#134e3a] hover:from-[#134e3a] hover:to-[#0f3d2e] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-[#0f3d2e]/20 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
+          >
             <span>{state === "register" ? "Create Account" : state === "login-otp" ? (isOtpSent ? "Verify & Sign In" : "Send OTP") : "Sign In"}</span>
             <ArrowRight className="w-4 h-4 text-[#42cbf5]" />
           </button>
+
+          <GoogleSignInButton
+            onCredential={handleGoogleLogin}
+            disabled={state === "register" && !allPoliciesAccepted}
+            dividerLabel="or continue with Google"
+            helperText={
+              state === "register" && !allPoliciesAccepted
+                ? "Accept the 3 policy checkboxes above to enable Google account creation."
+                : "By continuing with Google, you agree to NR Fish Market Terms & Cancellation Policy."
+            }
+          />
 
           {/* TOGGLE LINKS */}
           <div className="pt-3 border-t border-gray-100 text-xs text-center space-y-1.5 text-gray-500">

@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { load } from '@cashfreepayments/cashfree-js';
 import LoadingScreen from '../Components/LoadingScreen';
 import DeliverySlotPicker, { validateDeliverySlot } from '../Components/DeliverySlotPicker';
+import QrPaymentModal from '../Components/QrPaymentModal';
 
 function PlaceOrder() {
     const {
@@ -52,6 +53,7 @@ function PlaceOrder() {
     const [scheduledDate, setScheduledDate] = useState('');
     const [scheduledTime, setScheduledTime] = useState('');
     const [slotError, setSlotError] = useState(false);
+    const [qrPaymentData, setQrPaymentData] = useState(null);
 
     const onSubmitHandler = async () => {
         try {
@@ -111,10 +113,14 @@ function PlaceOrder() {
                     toast.success("Order Placed Successfully");
                     navigate('/my-orders');
                 } else if (method === 'cashfree') {
-                    // Step 2: Initialize Cashfree Payment
+                    // Step 2: Initialize Payment (Dynamic WhatsApp QR or Cashfree)
                     const { data: payData } = await axios.post('/api/payment/initialize', { orderId: order.id });
 
-                    if (payData.success) {
+                    if (payData.success && payData.mode === 'whatsapp_qr') {
+                        setQrPaymentData(payData);
+                        toast.success(payData.message || 'Payment QR sent to WhatsApp!');
+                        setLoading(false);
+                    } else if (payData.success) {
                         const checkoutOptions = {
                             paymentSessionId: payData.payment_session_id,
                             redirectTarget: "_modal",
@@ -310,11 +316,11 @@ function PlaceOrder() {
                                                 {method === 'cashfree' && <div className='w-2 h-2 rounded-full bg-[#42cbf5]'></div>}
                                             </div>
                                             <div>
-                                                <p className='text-sm font-bold text-gray-800'>Online Payment</p>
-                                                <p className='text-xs text-gray-500'>UPI, Cards, NetBanking (Cashfree)</p>
+                                                <p className='text-sm font-bold text-gray-800'>Online Payment (WhatsApp QR)</p>
+                                                <p className='text-xs text-gray-500'>Dynamic UPI QR sent to your WhatsApp</p>
                                             </div>
                                         </div>
-                                        <span className='text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded'>Instant</span>
+                                        <span className='text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded'>WhatsApp QR</span>
                                     </div>
 
                                     <div 
@@ -363,6 +369,24 @@ function PlaceOrder() {
                     </div>
                 </div>
             </div>
+
+            <QrPaymentModal
+                isOpen={Boolean(qrPaymentData)}
+                paymentData={qrPaymentData}
+                currency={currency}
+                axios={axios}
+                onResendSuccess={(updated) => setQrPaymentData((prev) => ({ ...prev, ...updated }))}
+                onSubmitted={() => {
+                    setQrPaymentData(null);
+                    setCartItems({});
+                    navigate('/my-orders');
+                }}
+                onPayLater={() => {
+                    setQrPaymentData(null);
+                    setCartItems({});
+                    navigate('/my-orders');
+                }}
+            />
         </div>
     )
 }

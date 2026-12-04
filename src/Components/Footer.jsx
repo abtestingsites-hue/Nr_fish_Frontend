@@ -96,7 +96,7 @@ function Footer() {
           <div className="w-1/2 md:w-auto">
             <h3 className="font-semibold text-base md:text-lg text-[#42cbf5] mb-2.5">Quick Links</h3>
             <ul className="space-y-2 text-sm leading-relaxed">
-              {[{ name: 'Home', path: '/' }, { name: 'Best Sellers', path: '/best-sellers' }, { name: 'Offers & Deals', path: '/offers' }, { name: 'Terms & Conditions', path: '/terms-and-conditions' }, { name: 'FAQs', path: '/faqs' }].map((link) => (
+              {[{ name: 'Home', path: '/' }, { name: 'Best Sellers', path: '/best-sellers' }, { name: 'Offers & Deals', path: '/offers' }, { name: 'Fish Market Guide', path: '/fish-market-guide' }, { name: 'Terms & Conditions', path: '/terms-and-conditions' }, { name: 'FAQs', path: '/faqs' }].map((link) => (
                 <li key={link.name}>
                   <button
                     onClick={() => { navigate(link.path); window.scrollTo({ top: 0, behavior: 'smooth' }); }}

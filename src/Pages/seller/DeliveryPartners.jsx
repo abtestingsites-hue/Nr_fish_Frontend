@@ -227,6 +227,7 @@ function DeliveryPartners() {
     // Form State
     const [newPartner, setNewPartner] = useState({
         name: '',
+        email: '',
         mobile: '',
         password: '',
         vehicle_no: '',
@@ -333,6 +334,7 @@ function DeliveryPartners() {
         setNewPartner({
             id: partner.id,
             name: partner.name,
+            email: partner.email || '',
             mobile: partner.mobile,
             password: '', // Password not filled for security, user can set new one if needed (logic to be handled in backend if provided)
             vehicle_no: partner.vehicle_no,
@@ -345,7 +347,7 @@ function DeliveryPartners() {
 
     const resetForm = () => {
         setNewPartner({
-            name: '', mobile: '', password: '', vehicle_no: '', license_no: '', proof_image: '', partner_photo: ''
+            name: '', email: '', mobile: '', password: '', vehicle_no: '', license_no: '', proof_image: '', partner_photo: ''
         });
     };
 
@@ -446,6 +448,10 @@ function DeliveryPartners() {
                                         <div className="space-y-2">
                                             <label className="text-sm font-bold text-gray-600">Mobile Number</label>
                                             <input required value={newPartner.mobile} onChange={e => setNewPartner({ ...newPartner, mobile: e.target.value })} className="w-full p-3 bg-gray-50 rounded-xl border border-gray-200 focus:border-[#42cbf5] outline-none font-bold" placeholder="9876543210" />
+                                        </div>
+                                        <div className="space-y-2 col-span-1 md:col-span-2">
+                                            <label className="text-sm font-bold text-gray-600">Partner Google Email (Optional — enables Google Sign-In)</label>
+                                            <input type="email" value={newPartner.email || ''} onChange={e => setNewPartner({ ...newPartner, email: e.target.value })} className="w-full p-3 bg-gray-50 rounded-xl border border-gray-200 focus:border-[#42cbf5] outline-none font-bold" placeholder="rider@gmail.com" />
                                         </div>
 
                                         {!newPartner.id && (

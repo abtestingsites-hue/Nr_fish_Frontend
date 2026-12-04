@@ -4,6 +4,7 @@ import { useAppContext } from '../../Context/AppContext';
 import { Truck, Lock, Phone, ArrowRight, Loader } from 'lucide-react';
 import toast from 'react-hot-toast';
 import AuthCardShell from '../../Components/AuthCardShell';
+import GoogleSignInButton from '../../Components/GoogleSignInButton';
 
 function PartnerLogin() {
     const navigate = useNavigate();
@@ -48,6 +49,25 @@ function PartnerLogin() {
             }
         } catch (error) {
             toast.error(error.response?.data?.message || "Login Failed");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handlePartnerGoogleLogin = async (credential) => {
+        setLoading(true);
+        try {
+            const { data } = await axios.post('/api/delivery/google-login', { credential });
+            if (data.success) {
+                toast.success(data.message || "Signed in with Google!");
+                localStorage.setItem('dToken', data.token);
+                localStorage.setItem('partnerInfo', JSON.stringify(data.partner));
+                navigate('/delivery/dashboard');
+            } else {
+                toast.error(data.message || "Google sign-in denied");
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Partner Google sign-in failed");
         } finally {
             setLoading(false);
         }
@@ -139,6 +159,14 @@ function PartnerLogin() {
                         </>
                     )}
                 </button>
+
+                {!otpSent && (
+                    <GoogleSignInButton
+                        onCredential={handlePartnerGoogleLogin}
+                        disabled={loading}
+                        dividerLabel="or partner Google sign in"
+                    />
+                )}
             </form>
         </AuthCardShell>
     );

@@ -2,10 +2,42 @@ import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../../Context/AppContext';
 import { assets, categories as assetCategories } from '../../assets/assets';
 import toast from 'react-hot-toast';
+import { Fish, Scale } from 'lucide-react';
+import CutOptionsEditor from '../../Components/Seller/CutOptionsEditor';
+
+function isFishAndSeafoodCategory(cat) {
+  const c = String(cat || '').toLowerCase();
+  return c.includes('seafood') || c.includes('fish');
+}
+
+function getEmptyPortionConfig() {
+  return {
+    type: 'NONE',
+    minCountPerKg: '',
+    maxCountPerKg: '',
+    avgWholeFishKg: '',
+  };
+}
+
+function formatPortionBadge(product) {
+  const cfg = product?.fishPortionConfig || product?.fish_portion_config;
+  if (cfg?.type === 'SMALL_FISH' && cfg.minCountPerKg) {
+    return cfg.maxCountPerKg && cfg.maxCountPerKg !== cfg.minCountPerKg
+      ? `${cfg.minCountPerKg}-${cfg.maxCountPerKg} pcs/kg`
+      : `${cfg.minCountPerKg} pcs/kg`;
+  }
+  if (cfg?.type === 'BIG_FISH' && cfg.avgWholeFishKg) {
+    return `Avg ${cfg.avgWholeFishKg} kg/fish`;
+  }
+  if (product?.pieces_per_kg) {
+    return product.pieces_per_kg;
+  }
+  return null;
+}
 
 // --- MODAL COMPONENT ---
 function ProductFormModal({ isOpen, onClose, productToEdit, onSave }) {
-  const { axios, startLoading, stopLoading } = useAppContext();
+  const { axios, startLoading, stopLoading, fetchProducts } = useAppContext();
 
   // State for form fields
   const [name, setName] = useState('');
@@ -13,8 +45,17 @@ function ProductFormModal({ isOpen, onClose, productToEdit, onSave }) {
   const [category, setCategory] = useState('');
   const [price, setPrice] = useState('');
   const [offerPrice, setOfferPrice] = useState('');
+  const [weight, setWeight] = useState('');
+  const [grossWeight, setGrossWeight] = useState('');
+  const [piecesPerKg, setPiecesPerKg] = useState('');
+  const [minimumWastage, setMinimumWastage] = useState('');
+  const [cutTypes, setCutTypes] = useState([]);
+  const [cutImages, setCutImages] = useState({});
+  const [fishPortionConfig, setFishPortionConfig] = useState(getEmptyPortionConfig());
   const [files, setFiles] = useState([]);
   const [existingImages, setExistingImages] = useState([]);
+
+  const isFishCategory = isFishAndSeafoodCategory(category);
 
   // Load data when productToEdit changes
   useEffect(() => {
@@ -24,6 +65,23 @@ function ProductFormModal({ isOpen, onClose, productToEdit, onSave }) {
       setCategory(productToEdit.category || '');
       setPrice(productToEdit.price || '');
       setOfferPrice(productToEdit.offer_price || '');
+      setWeight(productToEdit.weight || '');
+      setGrossWeight(productToEdit.gross_weight || '');
+      setPiecesPerKg(productToEdit.pieces_per_kg || '');
+      setMinimumWastage(productToEdit.minimum_wastage || '');
+      setCutTypes(Array.isArray(productToEdit.cut_types) ? productToEdit.cut_types : []);
+      setCutImages(productToEdit.cutImages || productToEdit.cut_images || {});
+      const cfg = productToEdit.fishPortionConfig || productToEdit.fish_portion_config;
+      if (cfg && cfg.type && cfg.type !== 'NONE') {
+        setFishPortionConfig({
+          type: cfg.type,
+          minCountPerKg: cfg.minCountPerKg ?? '',
+          maxCountPerKg: cfg.maxCountPerKg ?? '',
+          avgWholeFishKg: cfg.avgWholeFishKg ?? '',
+        });
+      } else {
+        setFishPortionConfig(getEmptyPortionConfig());
+      }
       setExistingImages(productToEdit.image || []);
       setFiles([]);
     } else {
@@ -33,6 +91,13 @@ function ProductFormModal({ isOpen, onClose, productToEdit, onSave }) {
       setCategory('');
       setPrice('');
       setOfferPrice('');
+      setWeight('');
+      setGrossWeight('');
+      setPiecesPerKg('');
+      setMinimumWastage('');
+      setCutTypes([]);
+      setCutImages({});
+      setFishPortionConfig(getEmptyPortionConfig());
       setFiles([]);
       setExistingImages([]);
     }
@@ -50,12 +115,59 @@ function ProductFormModal({ isOpen, onClose, productToEdit, onSave }) {
       return toast.error("Please upload at least one image.");
     }
 
+    let serializedPortion = {
+      type: 'NONE',
+      minCountPerKg: null,
+      maxCountPerKg: null,
+      avgWholeFishKg: null,
+    };
+
+    if (isFishCategory) {
+      if (fishPortionConfig.type === 'SMALL_FISH') {
+        const minC = Number(fishPortionConfig.minCountPerKg);
+        const maxC = fishPortionConfig.maxCountPerKg ? Number(fishPortionConfig.maxCountPerKg) : minC;
+        if (!minC || minC < 1) {
+          return toast.error('Please enter Min Count per 1 Kg for Small / Count-Based Fish.');
+        }
+        serializedPortion = {
+          type: 'SMALL_FISH',
+          minCountPerKg: minC,
+          maxCountPerKg: Math.max(minC, maxC),
+          avgWholeFishKg: null,
+        };
+      } else if (fishPortionConfig.type === 'BIG_FISH') {
+        const avgKg = Number(fishPortionConfig.avgWholeFishKg);
+        if (!avgKg || avgKg <= 0) {
+          return toast.error('Please enter Average Whole Fish Weight in Kg for Big / Whole Fish.');
+        }
+        serializedPortion = {
+          type: 'BIG_FISH',
+          minCountPerKg: null,
+          maxCountPerKg: null,
+          avgWholeFishKg: avgKg,
+        };
+      }
+    }
+
+    const filteredCutImages = {};
+    cutTypes.forEach((c) => {
+      if (cutImages[c]) filteredCutImages[c] = cutImages[c];
+    });
+
     const productData = {
       name,
       description: description.trim().split('\n').filter(line => line.trim() !== ''),
       category,
       price,
-      offerPrice
+      offerPrice,
+      weight,
+      grossWeight,
+      piecesPerKg,
+      minimumWastage,
+      cutTypes,
+      cutImages: filteredCutImages,
+      fishPortionConfig: serializedPortion,
+      existingImages: productToEdit ? existingImages : undefined
     };
 
     const formData = new FormData();
@@ -66,35 +178,9 @@ function ProductFormModal({ isOpen, onClose, productToEdit, onSave }) {
 
     try {
       startLoading();
-      let response;
-      if (productToEdit) {
-        // TODO: Implement Edit API if available. Assuming '/api/product/update' or similar. 
-        // Since backend logic isn't fully visible, I will fallback to logic or instruct user if missing.
-        // For now, let's assume an update endpoint exists or we use the basic fields update.
-        // Wait, the user asked for "Add/Edit". I'll use a placeholder URL for edit if strictly needed, 
-        // but I'll use the 'add' logic for now or try to update. 
-        // Actually, I'll assume Add works. I'll comment out Edit API call and use Add logic for demo if API missing.
-        // WRONG: User wants Edit. I should check if I saw an update endpoint.
-        // I saw `updateProductPricing` in previous ProductList. 
-        // I'll leave a comment for the user to ensure backend exists for full update, 
-        // BUT I will implement the Frontend part fully.
-
-        // Assuming a generic update endpoint or using the specific field updates.
-        // I'll try to use a hypothertical endpoint, or just show toast.
-        // Re-reading: "Action... add/edit... onClick function for opening a model".
-        // I will implement the UI.
-        formData.append('id', productToEdit.id);
-        // For now, let's try calling add, but maybe backend handles it? Unlikely.
-        // I'll stick to just Add for MVP unless I modify backend. 
-        // But I'll simulate success for Edit visually if I can't find endpoint.
-        // Actually, I'll use the Add endpoint for new, and maybe just toast for Edit for now
-        // unless I see an update endpoint.
-        // Wait, `updateProductPricing` exists. I can use that for price. 
-        // I'll just use the Add logic for now and assume user can handle backend.
-        response = await axios.post('/api/product/add', formData); // Placeholder behavior
-      } else {
-        response = await axios.post('/api/product/add', formData);
-      }
+      const response = productToEdit
+        ? await axios.put(`/api/product/update/${productToEdit.id}`, formData)
+        : await axios.post('/api/product/add', formData);
 
       const { data } = response;
       if (data.success) {
@@ -238,6 +324,171 @@ function ProductFormModal({ isOpen, onClose, productToEdit, onSave }) {
             </div>
           </div>
 
+          {/* Minimum Wastage & Net Weight */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-1">
+              <label className="text-sm font-bold text-gray-700">Product Minimum Wastage</label>
+              <input
+                type="text"
+                value={minimumWastage}
+                onChange={(e) => setMinimumWastage(e.target.value)}
+                className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:border-[#42cbf5] outline-none"
+                placeholder="Ex. 15% - 20% trim / ~120g wastage"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-sm font-bold text-gray-700">Net Weight / Pack Info</label>
+              <input
+                type="text"
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+                className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:border-[#42cbf5] outline-none"
+                placeholder="Ex. 500g (Net 340g-360g)"
+              />
+            </div>
+          </div>
+
+          {/* Gross Weight & Fish Count Coverage per Kg */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-1">
+              <label className="text-sm font-bold text-gray-700">Gross / Pre-Cleaned Weight</label>
+              <input
+                type="text"
+                value={grossWeight}
+                onChange={(e) => setGrossWeight(e.target.value)}
+                className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:border-[#42cbf5] outline-none"
+                placeholder="Ex. 1 kg or 650g - 700g"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-sm font-bold text-gray-700">Fish Count / Pieces per Kg</label>
+              <input
+                type="text"
+                value={piecesPerKg}
+                onChange={(e) => setPiecesPerKg(e.target.value)}
+                className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:border-[#42cbf5] outline-none"
+                placeholder="Ex. 4 - 6 fish / kg"
+              />
+            </div>
+          </div>
+
+          {/* Fish Portion Configuration (Only for Fish & Seafood Category) */}
+          {isFishCategory && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-50/70 to-sky-50/70 border border-emerald-200 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-[#0f3d2e] flex items-center gap-2">
+                    <Fish size={16} className="text-[#0284c7]" />
+                    Fish Portion Configuration
+                  </h3>
+                  <p className="text-xs text-gray-600 mt-0.5">
+                    Configure dynamic portion breakdown shown to seafood customers.
+                  </p>
+                </div>
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#0f3d2e] border border-emerald-200">
+                  Fish &amp; Seafood
+                </span>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold uppercase tracking-wider text-gray-600">
+                  Fish Portion Type
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {[
+                    { value: 'SMALL_FISH', label: 'Small / Count-Based Fish', hint: 'Mathi, Nethili, Pulli Motha' },
+                    { value: 'BIG_FISH', label: 'Big / Whole Fish', hint: 'Vanjaram, Katla, Seer' },
+                    { value: 'NONE', label: 'Not Configured', hint: 'Use standard pack text' },
+                  ].map((opt) => {
+                    const selected = fishPortionConfig.type === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() =>
+                          setFishPortionConfig((prev) => ({
+                            ...prev,
+                            type: opt.value,
+                          }))
+                        }
+                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                          selected
+                            ? 'bg-[#0f3d2e] text-white border-[#0f3d2e] shadow-sm'
+                            : 'bg-white text-gray-800 border-gray-200 hover:border-[#42cbf5]'
+                        }`}
+                      >
+                        <p className="text-xs font-bold">{opt.label}</p>
+                        <p className={`text-[11px] mt-0.5 ${selected ? 'text-sky-200' : 'text-gray-500'}`}>
+                          {opt.hint}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {fishPortionConfig.type === 'SMALL_FISH' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-gray-700">Min Count per 1 Kg</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={fishPortionConfig.minCountPerKg}
+                      onChange={(e) =>
+                        setFishPortionConfig((prev) => ({ ...prev, minCountPerKg: e.target.value }))
+                      }
+                      placeholder="e.g. 10"
+                      className="w-full border border-gray-300 bg-white px-3.5 py-2.5 rounded-xl text-sm focus:border-[#42cbf5] outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-gray-700">Max Count per 1 Kg</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={fishPortionConfig.maxCountPerKg}
+                      onChange={(e) =>
+                        setFishPortionConfig((prev) => ({ ...prev, maxCountPerKg: e.target.value }))
+                      }
+                      placeholder="e.g. 12"
+                      className="w-full border border-gray-300 bg-white px-3.5 py-2.5 rounded-xl text-sm focus:border-[#42cbf5] outline-none"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {fishPortionConfig.type === 'BIG_FISH' && (
+                <div className="space-y-1 pt-1 max-w-xs">
+                  <label className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
+                    <Scale size={13} className="text-[#0284c7]" />
+                    Average Whole Fish Weight in Kg
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0.1"
+                    value={fishPortionConfig.avgWholeFishKg}
+                    onChange={(e) =>
+                      setFishPortionConfig((prev) => ({ ...prev, avgWholeFishKg: e.target.value }))
+                    }
+                    placeholder="e.g. 1.0"
+                    className="w-full border border-gray-300 bg-white px-3.5 py-2.5 rounded-xl text-sm focus:border-[#42cbf5] outline-none"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Cutting Ways & Per-Cut Images Selector */}
+          <CutOptionsEditor
+            selectedCuts={cutTypes}
+            setSelectedCuts={setCutTypes}
+            cutImages={cutImages}
+            setCutImages={setCutImages}
+            existingProductImages={existingImages}
+          />
+
           {/* Footer Actions */}
           <div className="pt-6 border-t border-gray-100 flex justify-end gap-3 sticky bottom-0 bg-white">
             <button
@@ -368,35 +619,81 @@ function ProductList() {
           <table className="w-full text-left border-collapse">
             <thead className="bg-gray-50 border-b border-gray-100 text-xs uppercase text-gray-500 font-semibold tracking-wider">
               <tr>
-                <th className="px-6 py-4">Product</th>
-                <th className="px-6 py-4">Category</th>
-                <th className="px-6 py-4">Price</th>
-                <th className="px-6 py-4">Offer Price</th>
-                <th className="px-6 py-4 text-center">In Stock</th>
-                <th className="px-6 py-4 text-right">Action</th>
+                <th className="px-4 py-3.5">Product</th>
+                <th className="px-4 py-3.5">Category</th>
+                <th className="px-4 py-3.5">Min. Wastage</th>
+                <th className="px-4 py-3.5">Fish Portion</th>
+                <th className="px-4 py-3.5">Cutting Ways</th>
+                <th className="px-4 py-3.5">Price</th>
+                <th className="px-4 py-3.5">Offer Price</th>
+                <th className="px-4 py-3.5 text-center">In Stock</th>
+                <th className="px-4 py-3.5 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {filteredProducts.map((product) => (
                 <tr key={product.id} className="hover:bg-gray-50/80 transition-colors group">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-lg border border-gray-200 p-1 bg-white">
+                  <td className="px-4 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-11 h-11 rounded-lg border border-gray-200 p-1 bg-white shrink-0">
                         <img src={product.image[0]} alt="" className="w-full h-full object-contain" />
                       </div>
-                      <span className="font-semibold text-gray-900 group-hover:text-black">{product.name}</span>
+                      <div>
+                        <span className="font-semibold text-gray-900 group-hover:text-black block">{product.name}</span>
+                        {(product.pieces_per_kg || product.gross_weight) && (
+                          <span className="text-[11px] font-medium text-sky-700">
+                            {[product.gross_weight ? `Gross: ${product.gross_weight}` : '', product.pieces_per_kg].filter(Boolean).join(' • ')}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-gray-600">
-                    <span className="bg-gray-100 px-3 py-1 rounded-full text-xs font-bold text-gray-600 uppercase tracking-wide">
+                  <td className="px-4 py-3.5 text-gray-600">
+                    <span className="bg-gray-100 px-2.5 py-1 rounded-full text-xs font-bold text-gray-600 uppercase tracking-wide whitespace-nowrap">
                       {product.category}
                     </span>
                   </td>
-                  <td className="px-6 py-4 font-medium text-gray-900">{currency}{product.price}</td>
-                  <td className="px-6 py-4 font-bold text-green-600">{currency}{product.offer_price || '-'}</td>
+                  <td className="px-4 py-3.5 text-sm font-semibold text-amber-700">
+                    {product.minimum_wastage ? (
+                      <span className="bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full text-xs whitespace-nowrap">
+                        {product.minimum_wastage}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-gray-400">Not set</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3.5">
+                    {formatPortionBadge(product) ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-[#0f3d2e] border border-emerald-200 text-xs font-bold whitespace-nowrap">
+                        {formatPortionBadge(product)}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-gray-400">—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3.5">
+                    {Array.isArray(product.cut_types) && product.cut_types.length > 0 ? (
+                      <div className="flex flex-col gap-1">
+                        <span className="text-xs font-bold text-[#0f3d2e]">
+                          {product.cut_types.length} {product.cut_types.length === 1 ? 'way' : 'ways'}
+                        </span>
+                        <div className="flex flex-wrap gap-1 max-w-[180px]">
+                          {product.cut_types.map((cut, i) => (
+                            <span key={i} className="px-2 py-0.5 rounded-full bg-sky-50 text-[#0284c7] border border-sky-200 text-[11px] font-semibold">
+                              {cut}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-gray-400">Not set</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3.5 font-medium text-gray-900">{currency}{product.price}</td>
+                  <td className="px-4 py-3.5 font-bold text-green-600">{currency}{product.offer_price || '-'}</td>
 
                   {/* Stock Toggle */}
-                  <td className="px-6 py-4 text-center">
+                  <td className="px-4 py-3.5 text-center">
                     <label className="relative inline-flex items-center cursor-pointer justify-center">
                       <input
                         onChange={() => toggleStock(product.id, !product.in_stock)}
@@ -409,8 +706,8 @@ function ProductList() {
                   </td>
 
                   {/* Actions */}
-                  <td className="px-6 py-4">
-                    <div className="flex items-center justify-end gap-3">
+                  <td className="px-4 py-3.5">
+                    <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => { setEditProduct(product); setIsModalOpen(true); }}
                         className="p-2 text-gray-500 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
@@ -436,7 +733,7 @@ function ProductList() {
 
               {filteredProducts.length === 0 && (
                 <tr>
-                  <td colSpan="6" className="text-center py-12 text-gray-400">
+                  <td colSpan="8" className="text-center py-12 text-gray-400">
                     <p className="text-lg">No products found</p>
                     <button onClick={() => { setEditProduct(null); setIsModalOpen(true); }} className="text-[#42cbf5] hover:underline mt-2">Add a new product</button>
                   </td>

@@ -16,7 +16,6 @@ function SellerLayout() {
 
   const sidebarLinks = [
     { name: "Product Listing", path: "/seller/product-list", icon: Package },
-    { name: "Add Product", path: "/seller", icon: Package },
     { name: "Categories", path: "/seller/category-list", icon: LayoutGrid },
     { name: "Delivery Zones", path: "/seller/delivery-zones", icon: Map },
     { name: "Billings", path: "/seller/billing", icon: Receipt },
@@ -28,7 +27,7 @@ function SellerLayout() {
 
   const activeTitle = (() => {
     const seg = location.pathname.replace(/\/+$/, '').split('/').pop();
-    if (!seg || seg === 'seller') return 'Add Product';
+    if (!seg || seg === 'seller') return 'Product Listing';
     const match = sidebarLinks.find((l) => l.path === location.pathname);
     return match ? match.name : seg.replace(/-/g, ' ');
   })();

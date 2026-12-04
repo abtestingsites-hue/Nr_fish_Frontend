@@ -136,6 +136,9 @@ function DeliverySlotPicker({
               Schedule
             </p>
             <p className="text-xs text-gray-500 mt-0.5">Select preferred date & time</p>
+            <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#0f3d2e] border border-emerald-200">
+              Online Payment Only (No COD)
+            </span>
           </div>
         </button>
       </div>

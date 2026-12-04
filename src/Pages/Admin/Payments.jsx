@@ -115,11 +115,21 @@ const Payments = () => {
                                         </div>
                                     </td>
                                     <td className="p-4">
-                                        <div className="font-bold text-gray-900">#{payment.order_id.substring(0, 8)}...</div>
+                                        <div className="font-bold text-gray-900">#{String(payment.order_id).substring(0, 8)}</div>
                                         <div className="text-xs text-gray-500">{payment.user_name}</div>
                                         <div className="text-xs text-gray-400 font-mono hidden md:block" title={payment.transaction_id}>
-                                            {payment.transaction_id ? payment.transaction_id.substring(0, 12) + '...' : '-'}
+                                            {payment.transaction_id ? payment.transaction_id.substring(0, 18) : '-'}
                                         </div>
+                                        {payment.qr_url && (
+                                            <a
+                                                href={payment.qr_url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0284c7] hover:underline mt-0.5"
+                                            >
+                                                View QR <ExternalLink size={11} />
+                                            </a>
+                                        )}
                                     </td>
                                     <td className="p-4 font-bold text-gray-900">
                                         {currency}{payment.amount}

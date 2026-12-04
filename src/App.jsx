@@ -24,9 +24,9 @@ import TrackOrder from './Pages/TrackOrder';
 import ContactUs from './Pages/ContactUs';
 import Wishlist from './Pages/Wishlist';
 import Verify from './Pages/Verify';
+import FishMarketBacklinks from './Pages/FishMarketBacklinks';
 import SellerLogIn from './Components/Seller/SellerLogIn';
 import SellerLayout from './Pages/seller/SellerLayout';
-import AddProduct from './Pages/seller/AddProduct';
 import ProductList from './Pages/seller/ProductList';
 import Orders from './Pages/seller/Orders';
 import CategoryList from './Pages/seller/CategoryList';
@@ -121,6 +121,8 @@ function App() {
             <Route path="/terms-and-conditions" element={<Terms />} />
             <Route path="/faqs" element={<FAQs />} />
             <Route path="/delivery-information" element={<DeliveryInformation />} />
+            <Route path="/fish-market-guide" element={<FishMarketBacklinks />} />
+            <Route path="/backlinks" element={<FishMarketBacklinks />} />
             <Route path="/track-order" element={<TrackOrder />} />
             <Route path="/track-order/:orderId" element={<TrackOrder />} />
             <Route path="/contact-us" element={<ContactUs />} />
@@ -135,7 +137,7 @@ function App() {
                     ? <SellerLayout />
                     : <SellerLogIn />
               }>
-              <Route index element={isSeller ? <AddProduct /> : null} />
+              <Route index element={isSeller ? <Navigate to="/seller/product-list" replace /> : null} />
               <Route path="product-list" element={<ProductList />} />
               <Route path="orders" element={<Orders />} />
               <Route path="category-list" element={<CategoryList />} />

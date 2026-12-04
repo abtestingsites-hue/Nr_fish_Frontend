@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../Context/AppContext';
 import { assets } from '../assets/assets';
-import { Package, Truck, ArrowRight, Clock, Calendar, CheckCircle, ChevronRight, ShieldCheck } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { Package, Truck, ArrowRight, Clock, Calendar, CheckCircle, ChevronRight, ShieldCheck, XCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { FishSkeletonLoader } from '../Components/LoadingScreen';
 
@@ -33,6 +34,25 @@ function MyOrders() {
     const poll = setInterval(() => fetchMyOrders({ silent: true }), 8000);
     return () => clearInterval(poll);
   }, [user]);
+
+  const [cancellingId, setCancellingId] = useState(null);
+
+  const handleCancelScheduledOrder = async (order) => {
+    try {
+      setCancellingId(order.order_id);
+      const { data } = await axios.post('/api/order/cancel', { orderId: order.order_id });
+      if (data.success) {
+        toast.success(data.message);
+        fetchMyOrders({ silent: true });
+      } else {
+        toast.error(data.message || 'Unable to cancel order');
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.message || 'Cancellation failed');
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   if (loading) {
     return (
@@ -194,7 +214,7 @@ function MyOrders() {
 
                   {/* FOOTER ACTIONS & TOTAL */}
                   <div className="px-5 sm:px-7 py-4 sm:py-5 bg-gray-50/70 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                       <button
                         onClick={() => navigate(`/track-order/${order.order_id}`)}
                         className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-[#42cbf5] text-black font-extrabold text-sm hover:bg-[#1dc1f2] hover:shadow-lg shadow-sm active:scale-95 transition-all cursor-pointer"
@@ -202,6 +222,19 @@ function MyOrders() {
                         {isDelivered ? <CheckCircle size={16} /> : <Truck size={16} />}
                         <span>{isDelivered ? 'View Delivery' : 'Track Order'}</span>
                       </button>
+
+                      {!isDelivered && !isCancelled && typeof order.delivery_slot === 'string' && order.delivery_slot.toLowerCase().includes('scheduled') && (
+                        <button
+                          type="button"
+                          disabled={cancellingId === order.order_id}
+                          onClick={() => handleCancelScheduledOrder(order)}
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition-all cursor-pointer disabled:opacity-50"
+                          title="Scheduled Cancel: >=6 hrs before = 100% refund | 3-6 hrs before = 50% refund"
+                        >
+                          <XCircle size={15} />
+                          <span>{cancellingId === order.order_id ? 'Cancelling...' : 'Cancel Order'}</span>
+                        </button>
+                      )}
                     </div>
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto text-right">
