@@ -10,7 +10,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 function SellerLayout() {
-  const { axios, navigate } = useAppContext();
+  const { axios, navigate, setIsSeller } = useAppContext();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -35,6 +35,8 @@ function SellerLayout() {
   const logout = async () => {
     try {
       const { data } = await axios.get('/api/seller/logout');
+      try { localStorage.removeItem('nr_seller_token'); } catch {}
+      setIsSeller(false);
       if (data.success) {
         toast.success(data.message);
         navigate('/');
@@ -42,6 +44,8 @@ function SellerLayout() {
         toast.error(data.message);
       }
     } catch (error) {
+      try { localStorage.removeItem('nr_seller_token'); } catch {}
+      setIsSeller(false);
       toast.error(error.message);
     }
   };

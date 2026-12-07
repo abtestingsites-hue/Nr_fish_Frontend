@@ -54,6 +54,9 @@ function SellerLogIn() {
         otp: otp.trim(),
       });
       if (data.success) {
+        if (data.sellerToken) {
+          try { localStorage.setItem('nr_seller_token', data.sellerToken); } catch {}
+        }
         toast.success(data.message || 'Verified & Logged In');
         setIsSeller(true);
         navigate('/seller');

@@ -6,6 +6,34 @@ import axios from "axios";
 axios.defaults.withCredentials = true;
 axios.defaults.baseURL = import.meta.env.VITE_BACKEND_URL;
 
+export const USER_TOKEN_KEY = 'nr_user_token';
+export const SELLER_TOKEN_KEY = 'nr_seller_token';
+export const BILLING_TOKEN_KEY = 'nr_billing_token';
+
+if (!axios.__nrAuthInterceptorAdded) {
+  axios.__nrAuthInterceptorAdded = true;
+  axios.interceptors.request.use((config) => {
+    try {
+      const userToken = localStorage.getItem(USER_TOKEN_KEY);
+      const sellerToken = localStorage.getItem(SELLER_TOKEN_KEY);
+      const billingToken = localStorage.getItem(BILLING_TOKEN_KEY);
+      config.headers = config.headers || {};
+      if (userToken && !config.headers.Authorization) {
+        config.headers.Authorization = `Bearer ${userToken}`;
+      }
+      if (sellerToken && !config.headers['x-seller-token']) {
+        config.headers['x-seller-token'] = sellerToken;
+      }
+      if (billingToken && !config.headers['x-billing-token']) {
+        config.headers['x-billing-token'] = billingToken;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return config;
+  });
+}
+
 export const AppContext = createContext();
 
 export function AppContextProvider({ children }) {
@@ -62,10 +90,13 @@ export function AppContextProvider({ children }) {
   async function fetchUser() {
     startLoading();
     try {
-      const { data } = await axios.get('api/user/is-auth');
-      if (data.success) {
+      const { data } = await axios.get('/api/user/is-auth');
+      if (data.success && data.user) {
         setUser(data.user);
         setCartItems(data.user.cart_items || {});
+      } else {
+        setUser(null);
+        try { localStorage.removeItem(USER_TOKEN_KEY); } catch {}
       }
     } catch {
       setUser(null);
@@ -73,6 +104,29 @@ export function AppContextProvider({ children }) {
       stopLoading();
     }
   }
+
+  const completeUserAuth = async (authResponse) => {
+    if (authResponse?.token) {
+      try {
+        localStorage.setItem(USER_TOKEN_KEY, authResponse.token);
+      } catch {}
+    }
+    if (authResponse?.user) {
+      setUser(authResponse.user);
+      if (authResponse.user.cart_items) {
+        setCartItems(authResponse.user.cart_items);
+      }
+    }
+    await fetchUser();
+  };
+
+  const clearUserAuth = () => {
+    try {
+      localStorage.removeItem(USER_TOKEN_KEY);
+    } catch {}
+    setUser(null);
+    setCartItems({});
+  };
 
   // Fetch all products
   const fetchProducts = async () => {
@@ -252,6 +306,8 @@ export function AppContextProvider({ children }) {
     axios,
     fetchProducts,
     fetchUser,
+    completeUserAuth,
+    clearUserAuth,
     setCartItems,
     allowedPincodes,
     setAllowedPincodes,

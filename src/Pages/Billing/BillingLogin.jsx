@@ -28,6 +28,9 @@ function BillingLogin() {
     try {
       const { data } = await axios.post('/api/seller/billing-login', { email, password });
       if (data.success) {
+        if (data.billingToken) {
+          try { localStorage.setItem('nr_billing_token', data.billingToken); } catch {}
+        }
         toast.success(data.message || 'Billing Portal Logged In');
         navigate('/billing');
       } else {
@@ -45,6 +48,9 @@ function BillingLogin() {
     try {
       const { data } = await axios.post('/api/seller/billing-google-login', { credential });
       if (data.success) {
+        if (data.billingToken) {
+          try { localStorage.setItem('nr_billing_token', data.billingToken); } catch {}
+        }
         toast.success(data.message || 'Billing Portal Logged In');
         navigate('/billing');
       } else {

@@ -16,7 +16,7 @@ function Navbar() {
   const profileRef = useRef(null); // New ref for profile
 
   const {
-    user, setUser, setShowUserLogin, getCartCount, axios,
+    user, clearUserAuth, setShowUserLogin, getCartCount, axios,
     allowedPincodes, setDeliveryPincode, deliveryPincode, wishlist, cartCatchTick
   } = useAppContext();
 
@@ -59,14 +59,16 @@ function Navbar() {
   const logout = async () => {
     try {
       const { data } = await axios.get('/api/user/logout');
+      clearUserAuth();
       if (data.success) {
         toast.success(data.message);
-        setUser(null);
         navigate('/');
       } else {
-        toast.error(data.message);
+        toast.success('Logged Out');
+        navigate('/');
       }
     } catch (error) {
+      clearUserAuth();
       toast.error(error.message);
     }
   };

@@ -5,7 +5,7 @@ import { assets } from '../assets/assets';
 import toast from 'react-hot-toast';
 
 function Profile() {
-    const { user, navigate, axios, setUser } = useAppContext();
+    const { user, navigate, axios, setUser, clearUserAuth } = useAppContext();
     const [activeTab, setActiveTab] = useState('profile');
     const [isEditing, setIsEditing] = useState(false);
     const [formData, setFormData] = useState({ name: '', phone: '' });
@@ -38,14 +38,16 @@ function Profile() {
     const logout = async () => {
         try {
             const { data } = await axios.get('/api/user/logout');
+            clearUserAuth();
             if (data.success) {
                 toast.success(data.message);
-                setUser(null);
                 navigate('/');
             } else {
-                toast.error(data.message);
+                toast.success('Logged Out');
+                navigate('/');
             }
         } catch (error) {
+            clearUserAuth();
             toast.error(error.message);
         }
     };

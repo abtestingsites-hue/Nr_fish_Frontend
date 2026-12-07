@@ -7,7 +7,7 @@ import { assets } from '../assets/assets';
 import GoogleSignInButton from './GoogleSignInButton';
 
 function Login() {
-  const { setShowUserLogin, axios, navigate, fetchUser } = useAppContext();
+  const { setShowUserLogin, axios, navigate, completeUserAuth } = useAppContext();
   const location = useLocation();
 
   const [state, setState] = useState("login"); // login | register
@@ -44,7 +44,7 @@ function Login() {
         acceptedPolicies: true,
       });
       if (data.success) {
-        await fetchUser();
+        await completeUserAuth(data);
         setShowUserLogin(false);
         toast.success(data.message || "Signed in with Google");
         if (location.state?.from) {
@@ -96,7 +96,7 @@ function Login() {
           otp,
         });
         if (data.success) {
-          await fetchUser();
+          await completeUserAuth(data);
           setShowUserLogin(false);
           toast.success(data.message || "Login successful");
           if (location.state?.from) {
@@ -139,7 +139,7 @@ function Login() {
           return;
         }
 
-        await fetchUser();
+        await completeUserAuth(data);
         setShowUserLogin(false);
         toast.success(data.message);
 

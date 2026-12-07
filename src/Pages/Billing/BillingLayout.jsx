@@ -21,6 +21,7 @@ const BillingLayout = () => {
     const logout = async () => {
         try {
             const { data } = await axios.get('/api/seller/billing-logout');
+            try { localStorage.removeItem('nr_billing_token'); } catch {}
             if (data.success) {
                 toast.success(data.message);
                 navigate('/billing/login');
@@ -28,6 +29,7 @@ const BillingLayout = () => {
                 toast.error(data.message);
             }
         } catch (error) {
+            try { localStorage.removeItem('nr_billing_token'); } catch {}
             toast.error(error.message);
         }
     };
