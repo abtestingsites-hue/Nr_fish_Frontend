@@ -44,6 +44,25 @@ function ChatWidget() {
   const [chatInput, setChatInput] = useState('');
   const [messages, setMessages] = useState([INITIAL_BOT_MESSAGE]);
   const [sending, setSending] = useState(false);
+  const [activeNotification, setActiveNotification] = useState(null);
+  const notifTimerRef = useRef(null);
+
+  useEffect(() => {
+    const onNotify = (e) => {
+      const detail = e?.detail;
+      if (!detail?.text) return;
+      setActiveNotification({ text: detail.text, type: detail.type || 'info' });
+      if (notifTimerRef.current) clearTimeout(notifTimerRef.current);
+      notifTimerRef.current = setTimeout(() => {
+        setActiveNotification(null);
+      }, 4500);
+    };
+    window.addEventListener('nr:chatbot-notify', onNotify);
+    return () => {
+      window.removeEventListener('nr:chatbot-notify', onNotify);
+      if (notifTimerRef.current) clearTimeout(notifTimerRef.current);
+    };
+  }, []);
 
   const messagesEndRef = useRef(null);
   const hoverInputRef = useRef(null);
@@ -139,7 +158,7 @@ function ChatWidget() {
     sendQuery(chatInput);
   };
 
-  if (isOnHeroTop && !isOpen) {
+  if (isOnHeroTop && !isOpen && !activeNotification) {
     return null;
   }
 
@@ -212,6 +231,37 @@ function ChatWidget() {
                     </button>
                   </div>
                 </motion.form>
+              ) : activeNotification ? (
+                <motion.button
+                  key={`notif-pill-${activeNotification.text}`}
+                  type="button"
+                  onClick={() => {
+                    setActiveNotification(null);
+                    setIsOpen(true);
+                  }}
+                  initial={{ opacity: 0, x: 14, scale: 0.96 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: 14, scale: 0.96 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className={`flex items-center gap-2 backdrop-blur-md border rounded-full px-3.5 py-1.5 shadow-lg text-xs font-semibold max-w-[260px] sm:max-w-[340px] cursor-pointer ${
+                    activeNotification.type === 'error'
+                      ? 'bg-red-50/95 border-red-300 text-red-800'
+                      : activeNotification.type === 'success'
+                        ? 'bg-emerald-50/95 border-emerald-300 text-[#0f3d2e]'
+                        : 'bg-white/95 border-[#42cbf5]/70 text-[#0f3d2e]'
+                  }`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full animate-pulse shrink-0 ${
+                      activeNotification.type === 'error'
+                        ? 'bg-red-500'
+                        : activeNotification.type === 'success'
+                          ? 'bg-emerald-500'
+                          : 'bg-[#42cbf5]'
+                    }`}
+                  />
+                  <span className="truncate">{activeNotification.text}</span>
+                </motion.button>
               ) : (
                 <motion.button
                   key="idle-info-pill"

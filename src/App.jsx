@@ -3,7 +3,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import Navbar from './Components/Navbar';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './Pages/Home';
-import { Toaster } from 'react-hot-toast';
+import toast, { Toaster } from 'react-hot-toast';
 import Footer from './Components/Footer';
 import { useAppContext } from './Context/AppContext';
 import Login from './Components/Login';
@@ -76,6 +76,35 @@ function App() {
   const { showUserLogin, isSeller, sellerChecked, apiLoading, packEvents, clearPackEvent, triggerCartCatch } = useAppContext();
   const [routeLoading, setRouteLoading] = useState(false);
   const prevPathRef = useRef(location.pathname);
+  const isAdminPathRef = useRef(isAdminPath);
+
+  useEffect(() => {
+    isAdminPathRef.current = isAdminPath;
+  }, [isAdminPath]);
+
+  useEffect(() => {
+    if (toast.__nrChatbotBridgeInstalled) return;
+    toast.__nrChatbotBridgeInstalled = true;
+    const origSuccess = toast.success.bind(toast);
+    const origError = toast.error.bind(toast);
+
+    const emitToChatbot = (msg, type) => {
+      if (typeof window === 'undefined' || isAdminPathRef.current) return false;
+      const text = typeof msg === 'string' ? msg : String(msg || '');
+      if (!text) return false;
+      window.dispatchEvent(new CustomEvent('nr:chatbot-notify', { detail: { text, type } }));
+      return true;
+    };
+
+    toast.success = (msg, opts) => {
+      if (emitToChatbot(msg, 'success')) return;
+      return origSuccess(msg, opts);
+    };
+    toast.error = (msg, opts) => {
+      if (emitToChatbot(msg, 'error')) return;
+      return origError(msg, opts);
+    };
+  }, []);
 
   useEffect(() => {
     if (prevPathRef.current !== location.pathname) {
