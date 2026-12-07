@@ -7,8 +7,6 @@ import { MapPin, ShoppingCart, User, Menu, X, LogOut, Package, FileText, LayoutD
 import { motion, AnimatePresence } from 'framer-motion';
 
 function Navbar() {
-  const setPopupVisible = setShowPincodePopup;
-  const popupVisible = showPincodePopup;
   const [open, setOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false); // New state for profile
   const [pincode, setPincode] = useState('');
@@ -21,6 +19,8 @@ function Navbar() {
     allowedPincodes, setDeliveryPincode, deliveryPincode, wishlist, cartCatchTick,
     showPincodePopup, setShowPincodePopup
   } = useAppContext();
+  const setPopupVisible = setShowPincodePopup;
+  const popupVisible = showPincodePopup;
 
   const navigate = useNavigate();
   const location = useLocation();
