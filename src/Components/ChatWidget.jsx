@@ -156,15 +156,9 @@ function ChatWidget() {
             transition={{ duration: 0.22, ease: 'easeOut' }}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            className="flex flex-row-reverse items-center gap-2.5 relative"
+            className="flex flex-row-reverse items-center gap-2.5"
           >
-            {!showHoverBar && (
-              <div className="hidden sm:flex items-center gap-2 bg-white/95 backdrop-blur-md border border-[#42cbf5]/60 rounded-full px-3.5 py-1.5 shadow-lg text-xs font-semibold text-[#0f3d2e] whitespace-nowrap">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                <span>Ask about fresh catch, cuts &amp; offers</span>
-              </div>
-            )}
-            {/* Floating Client Logo Button (Uncropped face/frame preserved) */}
+            {/* Floating Client Logo Button (Anchored bottom-right) */}
             <motion.button
               type="button"
               onClick={() => {
@@ -187,17 +181,16 @@ function ChatWidget() {
               </span>
             </motion.button>
 
-            {/* Left-Side Hover Typing Input Only */}
-            <AnimatePresence>
-              {showHoverBar && (
+            {/* Single Unified Left-Side Animated Pill / Typing Bar */}
+            <AnimatePresence mode="wait">
+              {showHoverBar ? (
                 <motion.form
                   key="hover-typing-bar"
                   onSubmit={handleHoverSubmit}
-                  initial={{ opacity: 0, x: 18, width: 0 }}
-                  animate={{ opacity: 1, x: 0, width: 'auto' }}
-                  exit={{ opacity: 0, x: 18, width: 0 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden"
+                  initial={{ opacity: 0, x: 14, scale: 0.96 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: 14, scale: 0.96 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <div className="flex items-center gap-1.5 bg-white/98 backdrop-blur-xl border border-[#42cbf5]/65 rounded-full pl-4 pr-1.5 py-1.5 shadow-[0_12px_34px_rgba(15,61,46,0.24)]">
                     <input
@@ -219,6 +212,20 @@ function ChatWidget() {
                     </button>
                   </div>
                 </motion.form>
+              ) : (
+                <motion.button
+                  key="idle-info-pill"
+                  type="button"
+                  onClick={() => setIsOpen(true)}
+                  initial={{ opacity: 0, x: 14, scale: 0.96 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: 14, scale: 0.96 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="hidden sm:flex items-center gap-2 bg-white/95 backdrop-blur-md border border-[#42cbf5]/60 rounded-full px-3.5 py-1.5 shadow-lg text-xs font-semibold text-[#0f3d2e] whitespace-nowrap cursor-pointer"
+                >
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <span>Ask about fresh catch, cuts &amp; offers</span>
+                </motion.button>
               )}
             </AnimatePresence>
           </motion.div>
