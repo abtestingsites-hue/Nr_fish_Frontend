@@ -25,6 +25,7 @@ import ContactUs from './Pages/ContactUs';
 import Wishlist from './Pages/Wishlist';
 import Verify from './Pages/Verify';
 import FishMarketBacklinks from './Pages/FishMarketBacklinks';
+import { PUBLIC_GOOGLE_CLIENT_ID } from './Components/GoogleSignInButton';
 import SellerLogIn from './Components/Seller/SellerLogIn';
 import SellerLayout from './Pages/seller/SellerLayout';
 import ProductList from './Pages/seller/ProductList';
@@ -86,7 +87,7 @@ function App() {
   }, [location.pathname]);
 
   return (
-    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+    <GoogleOAuthProvider clientId={PUBLIC_GOOGLE_CLIENT_ID}>
       <div className={`text-default min-h-screen overflow-x-hidden text-gray-700 bg-white ${isAdminPath ? 'admin-font' : 'customer-font'}`}>
         {(apiLoading || routeLoading) && <LoadingScreen />}
         <ScrollToTop />
