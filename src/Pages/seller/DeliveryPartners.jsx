@@ -19,13 +19,16 @@ const PartnerCard = ({ partner, toggleStatus, handleEdit, handleDelete }) => {
             <div className="flex items-start justify-between mb-6">
                 <div className="flex items-center gap-4">
                     <div className="w-16 h-16 rounded-2xl bg-gray-100 overflow-hidden shrink-0">
-                        <img src={partner.partner_photo || 'https://via.placeholder.com/150'} alt={partner.name} className="w-full h-full object-cover" />
+                        <img src={partner.photo_url || partner.partner_photo || 'https://via.placeholder.com/150'} alt={partner.name} className="w-full h-full object-cover" />
                     </div>
                     <div>
                         <h3 className="font-bold text-lg text-gray-900 line-clamp-1">{partner.name}</h3>
                         <div className="flex items-center gap-2 text-sm text-gray-500">
                             <Phone size={14} /> {partner.mobile}
                         </div>
+                        {partner.email && (
+                            <p className="text-xs text-gray-400 truncate max-w-[180px]">{partner.email}</p>
+                        )}
                     </div>
                 </div>
                 <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border shrink-0 ${partner.is_verified ? 'bg-green-50 text-green-700 border-green-200' : 'bg-yellow-50 text-yellow-700 border-yellow-200'}`}>
@@ -96,10 +99,20 @@ const PartnerCard = ({ partner, toggleStatus, handleEdit, handleDelete }) => {
                                 </div>
                             </div>
 
-                            <div className="pt-2 flex items-center justify-between text-xs text-gray-400 px-1">
+                            <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400 px-1">
                                 <span>Vehicle: <span className="text-gray-700 font-semibold">{partner.vehicle_no}</span></span>
                                 <span>License: <span className="text-gray-700 font-semibold">{partner.license_no}</span></span>
                             </div>
+                            {partner.proof_doc_url && (
+                                <a
+                                    href={partner.proof_doc_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0284c7] hover:underline px-1"
+                                >
+                                    View Uploaded Driver’s License &rarr;
+                                </a>
+                            )}
                         </motion.div>
                     ) : (
                         <motion.div

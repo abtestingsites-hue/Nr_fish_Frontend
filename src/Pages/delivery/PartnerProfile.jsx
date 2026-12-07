@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bike, Phone, Mail, ShieldCheck, LogOut, PackageCheck, IndianRupee } from 'lucide-react';
+import { Bike, Phone, Mail, ShieldCheck, LogOut, PackageCheck, IndianRupee, IdCard, ExternalLink } from 'lucide-react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 
 const PartnerProfile = () => {
@@ -24,15 +24,30 @@ const PartnerProfile = () => {
     <div className="space-y-6 max-w-5xl">
       {/* Main Profile Banner Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-200/80 flex flex-col md:flex-row md:items-center gap-6">
-        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-[#0f3d2e] to-[#082532] text-[#42cbf5] flex items-center justify-center font-black text-3xl sm:text-4xl shadow-lg shrink-0">
-          {name.charAt(0).toUpperCase()}
-        </div>
+        {partnerInfo?.photo_url ? (
+          <img
+            src={partnerInfo.photo_url}
+            alt={name}
+            className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl object-cover border-2 border-[#0f3d2e]/20 shadow-lg shrink-0"
+          />
+        ) : (
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-[#0f3d2e] to-[#082532] text-[#42cbf5] flex items-center justify-center font-black text-3xl sm:text-4xl shadow-lg shrink-0">
+            {name.charAt(0).toUpperCase()}
+          </div>
+        )}
 
         <div className="flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-2xl font-bold text-gray-900">{name}</h2>
             <span className="bg-emerald-100 text-emerald-800 px-3 py-0.5 rounded-full text-xs font-bold border border-emerald-200">
               {partnerInfo?.is_active !== false ? 'Active Partner' : 'Inactive'}
+            </span>
+            <span className={`px-3 py-0.5 rounded-full text-xs font-bold border ${
+              partnerInfo?.is_verified
+                ? 'bg-sky-50 text-sky-700 border-sky-200'
+                : 'bg-amber-50 text-amber-800 border-amber-200'
+            }`}>
+              {partnerInfo?.is_verified ? 'Documents Verified' : 'Pending Admin Verification'}
             </span>
           </div>
 
@@ -60,13 +75,34 @@ const PartnerProfile = () => {
       </div>
 
       {/* Info Tiles */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-3xl p-5 border border-gray-200/80 shadow-sm space-y-2">
           <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
             <Bike size={20} />
           </div>
           <p className="text-xs font-bold text-gray-400 uppercase">Assigned Vehicle</p>
           <p className="text-base font-bold text-gray-900">{vehicle}</p>
+          {partnerInfo?.vehicle_type && (
+            <p className="text-xs text-gray-500">{partnerInfo.vehicle_type}</p>
+          )}
+        </div>
+
+        <div className="bg-white rounded-3xl p-5 border border-gray-200/80 shadow-sm space-y-2">
+          <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <IdCard size={20} />
+          </div>
+          <p className="text-xs font-bold text-gray-400 uppercase">Driver’s License</p>
+          <p className="text-base font-bold text-gray-900">{partnerInfo?.license_no || 'Not provided'}</p>
+          {partnerInfo?.proof_doc_url && (
+            <a
+              href={partnerInfo.proof_doc_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#0284c7] hover:underline"
+            >
+              View License Document <ExternalLink size={12} />
+            </a>
+          )}
         </div>
 
         <div className="bg-white rounded-3xl p-5 border border-gray-200/80 shadow-sm space-y-2">

@@ -6,14 +6,14 @@ import { assets } from '../assets/assets';
  * Shared ocean-emerald branded authentication layout used across all portal login pages
  * (Admin/Seller, Billing Counter, Delivery Partner) for consistent visual identity.
  */
-function AuthCardShell({ portalBadge, title, subtitle, icon: Icon, children, footerNote }) {
+function AuthCardShell({ portalBadge, title, subtitle, icon: Icon, children, footerNote, maxWidthClass = "sm:max-w-md" }) {
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-[#071f17] via-[#0f3d2e] to-[#061822] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans">
       {/* Decorative Ocean Glows */}
       <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#42cbf5]/15 blur-3xl pointer-events-none" />
       <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-[#7CFF6B]/10 blur-3xl pointer-events-none" />
 
-      <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md">
+      <div className={`relative z-10 sm:mx-auto sm:w-full ${maxWidthClass}`}>
         <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-[0_24px_70px_rgba(0,0,0,0.38)] border border-white/30 overflow-hidden">
           {/* Top Brand Banner */}
           <div className="bg-gradient-to-r from-[#0f3d2e] to-[#134e3b] px-7 py-6 text-white flex items-center justify-between border-b border-white/10">
