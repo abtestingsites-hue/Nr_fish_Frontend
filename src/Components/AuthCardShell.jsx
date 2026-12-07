@@ -21,7 +21,7 @@ function AuthCardShell({ portalBadge, title, subtitle, icon: Icon, children, foo
               <img
                 src={assets.Logo}
                 alt="NR Fish Market"
-                className="w-12 h-12 rounded-full object-contain bg-white/10 p-1 group-hover:scale-105 transition-transform"
+                className="w-14 h-11 rounded-xl object-contain bg-white/95 p-1 group-hover:scale-105 transition-transform"
               />
               <div>
                 <p className="brand-font text-2xl text-white leading-none">NR Fish Market</p>

@@ -126,7 +126,7 @@ function Navbar() {
                 whileTap={{ scale: 0.95 }}
                 src={assets.Logo}
                 alt="NR Seafood"
-                className={`${isHome ? 'h-14 sm:h-[68px] md:h-[82px]' : 'h-11 sm:h-[60px] md:h-[76px]'} w-auto object-contain transition-all shrink-0`}
+                className={`${isHome ? 'h-12 sm:h-[60px] md:h-[72px]' : 'h-11 sm:h-[56px] md:h-[68px]'} w-auto object-contain transition-all shrink-0 ${isTransparent ? 'bg-white/95 px-2.5 py-1 rounded-2xl shadow-md' : ''}`}
               />
               {!isHome && (
                 <span className={`ml-2.5 sm:ml-4 md:ml-6 brand-font text-lg min-[375px]:text-xl sm:text-3xl md:text-[34px] font-normal whitespace-nowrap truncate drop-shadow-md transition-colors duration-300 ${isTransparent ? 'text-white' : 'text-[#0b0b0b]'}`}>

@@ -18,7 +18,8 @@ import lobster from '../assets/lobster.jpeg'
 import squid from '../assets/squid.webp'
 import Cart from "../assets/cart_icon.svg"
 import navCart from "../assets/nav_cart_icon.svg"
-import Logo from "../assets/NR-LOGO.svg"
+import ChatbotLogo from "../assets/NR-LOGO.svg"
+const Logo = "/lOGO.png";
 import profile from "../assets/profile.png"
 import location from '../assets/location.png'
 import refreshIcon from '../assets/refresh_icon.svg'
@@ -48,6 +49,7 @@ export const assets =
         Cart,
         navCart,
         Logo,
+        ChatbotLogo,
         profile,
         location,
         cart,

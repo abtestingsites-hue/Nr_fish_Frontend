@@ -171,7 +171,7 @@ function ChatWidget() {
               className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white p-0.5 shadow-[0_12px_32px_rgba(15,61,46,0.34)] border-2 border-[#42cbf5] flex items-center justify-center cursor-pointer shrink-0 group"
             >
               <img
-                src={assets.Logo}
+                src={assets.ChatbotLogo}
                 alt="NR Fish Market Assistant"
                 className="w-full h-full object-contain rounded-full"
               />
@@ -235,7 +235,7 @@ function ChatWidget() {
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-11 h-11 rounded-full bg-white p-0.5 shrink-0 ring-2 ring-[#42cbf5]/70">
                   <img
-                    src={assets.Logo}
+                    src={assets.ChatbotLogo}
                     alt="NR Fish Market Assistant"
                     className="w-full h-full object-contain rounded-full"
                   />

@@ -77,7 +77,7 @@ function SellerLayout() {
             <img
               src={assets.Logo}
               alt="NR Fish Market"
-              className="w-11 h-11 rounded-full object-contain bg-white/10 p-0.5 shrink-0 ring-2 ring-[#42cbf5]/35"
+              className="w-12 h-10 rounded-xl object-contain bg-white/95 p-1 shrink-0 ring-2 ring-[#42cbf5]/35"
             />
             <div className="min-w-0">
               <p className="brand-font text-[17px] text-white leading-tight truncate">
