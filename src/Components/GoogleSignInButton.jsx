@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import toast from 'react-hot-toast';
 
@@ -17,6 +17,24 @@ function GoogleSignInButton({
   helperText = '',
   text = 'continue_with',
 }) {
+  const onCredentialRef = useRef(onCredential);
+
+  useEffect(() => {
+    onCredentialRef.current = onCredential;
+  }, [onCredential]);
+
+  const handleSuccess = useCallback((credentialResponse) => {
+    if (credentialResponse?.credential) {
+      onCredentialRef.current?.(credentialResponse.credential);
+    } else {
+      toast.error('Google did not return a valid sign-in token.');
+    }
+  }, []);
+
+  const handleError = useCallback(() => {
+    toast.error('Google Sign-In cancelled or origin not authorized.');
+  }, []);
+
   if (!PUBLIC_GOOGLE_CLIENT_ID) {
     return null;
   }
@@ -37,16 +55,8 @@ function GoogleSignInButton({
 
       <div className={`flex justify-center ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
         <GoogleLogin
-          onSuccess={(credentialResponse) => {
-            if (credentialResponse?.credential) {
-              onCredential(credentialResponse.credential);
-            } else {
-              toast.error('Google did not return a valid sign-in token.');
-            }
-          }}
-          onError={() => {
-            toast.error('Google Sign-In cancelled or origin not authorized.');
-          }}
+          onSuccess={handleSuccess}
+          onError={handleError}
           text={text}
           shape="pill"
           size="large"
