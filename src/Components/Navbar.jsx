@@ -139,9 +139,7 @@ function Navbar() {
             {/* 1. Products Link (Desktop/Tablet) */}
             <NavLink
               to="/products"
-              className={({ isActive }) =>
-                `hidden md:inline-flex text-lg md:text-xl font-bold transition-colors px-2 py-1 ${isActive ? 'text-[#42cbf5]' : ''} hover:text-[#42cbf5] ${textClasses}`
-              }
+              className={`hidden md:inline-flex text-lg md:text-xl font-bold transition-colors px-2 py-1 hover:text-[#42cbf5] ${textClasses}`}
             >
               Products
             </NavLink>
@@ -197,7 +195,7 @@ function Navbar() {
                   className="absolute inset-0 rounded-full border-2 border-[#42cbf5] pointer-events-none"
                 />
               )}
-              <ShoppingCart className="w-5 h-5 md:w-6 md:h-6 transition-colors" strokeWidth={2.75} />
+              <ShoppingCart className="w-5 h-5 md:w-6 md:h-6 transition-colors" strokeWidth={2} />
               <AnimatePresence>
                 {getCartCount() > 0 && (
                   <motion.span
