@@ -126,7 +126,7 @@ function Navbar() {
                 whileTap={{ scale: 0.95 }}
                 src={assets.Logo}
                 alt="NR Seafood"
-                className={`${isHome ? 'h-12 sm:h-[60px] md:h-[72px]' : 'h-11 sm:h-[56px] md:h-[68px]'} w-auto object-contain transition-all shrink-0 ${isTransparent ? 'bg-white/95 px-2.5 py-1 rounded-2xl shadow-md' : ''}`}
+                className={`${isHome ? 'h-12 sm:h-[64px] md:h-[76px]' : 'h-11 sm:h-[58px] md:h-[70px]'} w-auto object-contain transition-all shrink-0 bg-transparent ${isTransparent ? '[filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_8px_rgba(255,255,255,0.55))]' : ''}`}
               />
               {!isHome && (
                 <span className={`ml-2.5 sm:ml-4 md:ml-6 brand-font text-lg min-[375px]:text-xl sm:text-3xl md:text-[34px] font-normal whitespace-nowrap truncate drop-shadow-md transition-colors duration-300 ${isTransparent ? 'text-white' : 'text-[#0b0b0b]'}`}>

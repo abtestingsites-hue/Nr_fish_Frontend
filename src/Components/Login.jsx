@@ -169,7 +169,7 @@ function Login() {
             <img
               src={assets.Logo}
               alt="NR Fish Market"
-              className="w-14 h-11 rounded-xl object-contain bg-white/95 p-1"
+              className="w-14 h-11 object-contain bg-transparent [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_6px_rgba(255,255,255,0.55))]"
             />
             <div>
               <p className="brand-font text-xl text-white leading-none">NR Fish Market</p>

@@ -156,7 +156,7 @@ const PartnerLayout = () => {
             <img
               src={assets.Logo}
               alt="NR Fish Market"
-              className="w-12 h-10 rounded-xl object-contain bg-white/95 p-1 shrink-0 ring-2 ring-[#42cbf5]/30"
+              className="w-12 h-10 object-contain bg-transparent shrink-0 [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_6px_rgba(255,255,255,0.5))]"
             />
             <div className="min-w-0">
               <p className="brand-font text-[17px] text-white leading-tight">NR Fish Market</p>
@@ -238,7 +238,7 @@ const PartnerLayout = () => {
             <img
               src={assets.Logo}
               alt="NR Fish Market"
-              className="w-11 h-9 rounded-lg object-contain md:hidden"
+              className="w-12 h-9 object-contain bg-transparent md:hidden"
             />
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-gray-900 capitalize leading-tight">
