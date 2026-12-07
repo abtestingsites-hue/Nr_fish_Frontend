@@ -237,23 +237,7 @@ function PartnerLogin() {
             icon={isOnboardingProfileView ? IdCard : mode === 'signup' ? UserPlus : Truck}
             maxWidthClass={isOnboardingProfileView ? 'sm:max-w-lg' : 'sm:max-w-md'}
             footerNote={
-                mode === 'signin' ? (
-                    <div className="space-y-2">
-                        <p className="text-xs text-gray-500">New delivery partner wanting to join NR Fish Market?</p>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setMode('signup');
-                                setSignupStep(1);
-                                setOnboardingToken('');
-                                setOtpSent(false);
-                            }}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#0f3d2e] font-bold text-xs border border-emerald-200 transition-colors cursor-pointer"
-                        >
-                            <UserPlus size={14} /> Create New Account
-                        </button>
-                    </div>
-                ) : (
+                mode === 'complete-profile' ? (
                     <button
                         type="button"
                         onClick={() => {
@@ -264,8 +248,14 @@ function PartnerLogin() {
                         }}
                         className="text-xs text-[#0284c7] font-bold hover:underline cursor-pointer"
                     >
-                        Already registered? Sign In to Partner Portal
+                        Back to Partner Sign In
                     </button>
+                ) : (
+                    <p className="text-xs text-gray-400">
+                        {mode === 'signin'
+                            ? 'Switch to Create New Account above to join our delivery fleet.'
+                            : 'Profile photo & driver’s license are reviewed by Admin.'}
+                    </p>
                 )
             }
         >
