@@ -44,6 +44,7 @@ export function AppContextProvider({ children }) {
   const [isSeller, setIsSeller] = useState(false);
   const [sellerChecked, setSellerChecked] = useState(false);
   const [showUserLogin, setShowUserLogin] = useState(false);
+  const [showPincodePopup, setShowPincodePopup] = useState(false);
   const [products, setProducts] = useState([]);
   const [allowedPincodes, setAllowedPincodes] = useState([]);
   const [cartItems, setCartItems] = useState({});
@@ -151,6 +152,11 @@ export function AppContextProvider({ children }) {
 
   // Add product to cart (optionally accepting click event or { x, y } origin for flying bag animation)
   const addToCart = (itemId, source) => {
+    if (!deliveryPincode) {
+      setShowPincodePopup(true);
+      toast('Please select your delivery pincode first');
+      return;
+    }
     let cartData = structuredClone(cartItems || {});
     cartData[itemId] = cartData[itemId] ? cartData[itemId] + 1 : 1;
     setCartItems(cartData);
@@ -293,6 +299,8 @@ export function AppContextProvider({ children }) {
     setIsSeller,
     showUserLogin,
     setShowUserLogin,
+    showPincodePopup,
+    setShowPincodePopup,
     products,
     currency,
     addToCart,

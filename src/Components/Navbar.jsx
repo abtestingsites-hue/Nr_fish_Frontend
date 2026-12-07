@@ -7,7 +7,8 @@ import { MapPin, ShoppingCart, User, Menu, X, LogOut, Package, FileText, LayoutD
 import { motion, AnimatePresence } from 'framer-motion';
 
 function Navbar() {
-  const [popupVisible, setPopupVisible] = useState(false);
+  const setPopupVisible = setShowPincodePopup;
+  const popupVisible = showPincodePopup;
   const [open, setOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false); // New state for profile
   const [pincode, setPincode] = useState('');
@@ -17,7 +18,8 @@ function Navbar() {
 
   const {
     user, clearUserAuth, setShowUserLogin, getCartCount, axios,
-    allowedPincodes, setDeliveryPincode, deliveryPincode, wishlist, cartCatchTick
+    allowedPincodes, setDeliveryPincode, deliveryPincode, wishlist, cartCatchTick,
+    showPincodePopup, setShowPincodePopup
   } = useAppContext();
 
   const navigate = useNavigate();
@@ -128,11 +130,6 @@ function Navbar() {
                 alt="NR Seafood"
                 className={`${isHome ? 'h-12 sm:h-[64px] md:h-[76px]' : 'h-11 sm:h-[58px] md:h-[70px]'} w-auto object-contain transition-all shrink-0 bg-transparent`}
               />
-              {!isHome && (
-                <span className={`ml-2.5 sm:ml-4 md:ml-6 brand-font text-lg min-[375px]:text-xl sm:text-3xl md:text-[34px] font-normal whitespace-nowrap truncate drop-shadow-md transition-colors duration-300 ${isTransparent ? 'text-white' : 'text-[#0b0b0b]'}`}>
-                  NR Fish Market
-                </span>
-              )}
             </NavLink>
           </div>
 
@@ -143,7 +140,7 @@ function Navbar() {
             <NavLink
               to="/products"
               className={({ isActive }) =>
-                `hidden md:inline-flex text-lg md:text-xl font-bold transition-colors drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] px-2 py-1 ${isActive ? 'text-[#42cbf5]' : ''} hover:text-[#42cbf5] ${textClasses}`
+                `hidden md:inline-flex text-lg md:text-xl font-bold transition-colors px-2 py-1 ${isActive ? 'text-[#42cbf5]' : ''} hover:text-[#42cbf5] ${textClasses}`
               }
             >
               Products
@@ -200,7 +197,7 @@ function Navbar() {
                   className="absolute inset-0 rounded-full border-2 border-[#42cbf5] pointer-events-none"
                 />
               )}
-              <ShoppingCart className={`w-5 h-5 md:w-6 md:h-6 transition-colors`} strokeWidth={2.5} />
+              <ShoppingCart className="w-5 h-5 md:w-6 md:h-6 transition-colors" strokeWidth={2.75} />
               <AnimatePresence>
                 {getCartCount() > 0 && (
                   <motion.span
@@ -317,9 +314,8 @@ function Navbar() {
                   {/* Delivery Location pill for guest */}
                   <button
                     onClick={() => setPopupVisible(true)}
-                    className={`hidden sm:flex items-center gap-1.5 text-sm font-semibold px-2.5 py-1.5 rounded-full transition-all cursor-pointer ${
-                      isTransparent ? 'text-white hover:text-[#42cbf5] drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]' : 'text-gray-700 hover:bg-gray-100'
-                    }`}
+                    className={`hidden sm:flex items-center gap-1.5 text-sm font-semibold px-2.5 py-1.5 rounded-full transition-all cursor-pointer ${isTransparent ? 'text-white hover:text-[#42cbf5] drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]' : 'text-gray-700 hover:bg-gray-100'
+                      }`}
                   >
                     <MapPin size={13} className="text-[#42cbf5]" />
                     <span>{deliveryPincode || 'Select Location'}</span>

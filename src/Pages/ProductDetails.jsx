@@ -191,7 +191,7 @@ function ProductDetails() {
   const basketList = itemsInCart(cartItems, products);
 
   return (
-    <div className="relative z-20 min-h-screen bg-gray-50 py-6 sm:py-8 pb-[180px]">
+    <div className="relative z-20 min-h-screen bg-gray-50 py-6 sm:py-8 pb-[180px] font-['Outfit',sans-serif]">
       <div className="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8">
         {/* BREADCRUMB */}
         <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-400 mb-4">

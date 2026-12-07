@@ -88,11 +88,11 @@ const PartnerLayout = () => {
           { latitude: pos.coords.latitude, longitude: pos.coords.longitude },
           { headers: { token } }
         )
-        .catch(() => {});
+        .catch(() => { });
     };
 
-    navigator.geolocation.getCurrentPosition(pushLocation, () => {});
-    const watchId = navigator.geolocation.watchPosition(pushLocation, () => {}, {
+    navigator.geolocation.getCurrentPosition(pushLocation, () => { });
+    const watchId = navigator.geolocation.watchPosition(pushLocation, () => { }, {
       enableHighAccuracy: true,
       maximumAge: 10000,
     });
@@ -147,7 +147,7 @@ const PartnerLayout = () => {
   })();
 
   return (
-    <div className="flex min-h-screen font-sans text-gray-900 bg-slate-50">
+    <div className="flex min-h-screen font-['Outfit',sans-serif] text-gray-900 bg-slate-50">
       {/* DESKTOP SIDEBAR - OCEAN EMERALD BRANDING */}
       <aside className="hidden md:flex flex-col w-64 bg-gradient-to-b from-[#071f17] via-[#0b2a20] to-[#06151c] fixed h-full z-40 text-white shadow-2xl border-r border-white/10">
         {/* Brand Logo Area */}
@@ -179,11 +179,10 @@ const PartnerLayout = () => {
               <NavLink
                 key={item.path}
                 to={item.path}
-                className={`group flex items-center justify-between px-4 py-3.5 rounded-2xl transition-all duration-200 relative overflow-hidden ${
-                  isActive
+                className={`group flex items-center justify-between px-4 py-3.5 rounded-2xl transition-all duration-200 relative overflow-hidden ${isActive
                     ? 'bg-white/12 text-white font-bold shadow-inner border border-white/10'
                     : 'text-gray-300 hover:bg-white/6 hover:text-white'
-                }`}
+                  }`}
               >
                 {isActive && (
                   <div className="absolute left-0 top-2 bottom-2 w-1 bg-[#42cbf5] rounded-r-full shadow-[0_0_12px_#42cbf5]" />
@@ -255,16 +254,14 @@ const PartnerLayout = () => {
             <button
               type="button"
               onClick={toggleOnline}
-              className={`flex items-center gap-2.5 px-3 py-1.5 rounded-full border cursor-pointer transition-all select-none ${
-                isOnline
+              className={`flex items-center gap-2.5 px-3 py-1.5 rounded-full border cursor-pointer transition-all select-none ${isOnline
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-800 shadow-sm'
                   : 'bg-gray-100 border-gray-200 text-gray-600'
-              }`}
+                }`}
             >
               <span
-                className={`w-2.5 h-2.5 rounded-full ${
-                  isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-gray-400'
-                }`}
+                className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-gray-400'
+                  }`}
               />
               <span className="text-xs font-bold">{isOnline ? 'On Duty' : 'Offline'}</span>
             </button>
@@ -363,9 +360,8 @@ const PartnerLayout = () => {
             <NavLink
               key={item.path}
               to={item.path}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl ${
-                isActive ? 'text-[#0f3d2e]' : 'text-gray-400'
-              }`}
+              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl ${isActive ? 'text-[#0f3d2e]' : 'text-gray-400'
+                }`}
             >
               <div className={`p-1.5 rounded-xl ${isActive ? 'bg-[#42cbf5]/20 text-[#0f3d2e]' : ''}`}>
                 <Icon size={20} strokeWidth={isActive ? 2.4 : 2} />

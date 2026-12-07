@@ -194,6 +194,11 @@ function Cart() {
 
   async function placeOrder() {
     try {
+      if (!user) {
+        toast.error("Please sign in to place your order.");
+        setShowUserLogin(true);
+        return;
+      }
       if (Object.keys(cartItems).length === 0) {
         return toast.error("Your cart is empty.");
       }

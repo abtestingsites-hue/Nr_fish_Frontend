@@ -51,7 +51,7 @@ function SellerLayout() {
   };
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden font-sans text-gray-900">
+    <div className="flex h-screen bg-slate-50 overflow-hidden font-['Outfit',sans-serif] text-gray-900">
       {/* MOBILE MENU OVERLAY */}
       <AnimatePresence>
         {isMobileMenuOpen && (

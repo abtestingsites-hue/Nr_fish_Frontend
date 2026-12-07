@@ -144,8 +144,8 @@ function ChatWidget() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-7 sm:right-7 z-40 font-sans">
-      {/* 1. FLOATING CHATBOT ICON + LEFT-SIDE HOVER TYPING BAR (HIDDEN WHEN CHAT BOX OPENS) */}
+    <div className="fixed bottom-4 right-4 sm:bottom-7 sm:right-7 z-40 font-['Outfit',sans-serif]">
+      {/* 1. FLOATING CHATBOT ICON + INITIATION INFO / NOTIFICATION POPUP + HOVER BAR */}
       <AnimatePresence>
         {!isOpen && (
           <motion.div
@@ -156,8 +156,14 @@ function ChatWidget() {
             transition={{ duration: 0.22, ease: 'easeOut' }}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            className="flex flex-row-reverse items-center gap-2.5"
+            className="flex flex-row-reverse items-center gap-2.5 relative"
           >
+            {!showHoverBar && (
+              <div className="hidden sm:flex items-center gap-2 bg-white/95 backdrop-blur-md border border-[#42cbf5]/60 rounded-full px-3.5 py-1.5 shadow-lg text-xs font-semibold text-[#0f3d2e] whitespace-nowrap">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <span>Ask about fresh catch, cuts &amp; offers</span>
+              </div>
+            )}
             {/* Floating Client Logo Button (Uncropped face/frame preserved) */}
             <motion.button
               type="button"

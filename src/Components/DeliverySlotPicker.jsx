@@ -62,6 +62,14 @@ function DeliverySlotPicker({
 }) {
   const todayStr = getLocalTodayDate();
 
+  const isWithinTwoHours = (() => {
+    if (deliveryMode !== 'schedule' || !scheduledDate || !scheduledTime) return false;
+    const chosen = new Date(`${scheduledDate}T${scheduledTime}`);
+    if (isNaN(chosen.getTime())) return false;
+    const diffHours = (chosen.getTime() - Date.now()) / (1000 * 60 * 60);
+    return diffHours > 0 && diffHours < 2;
+  })();
+
   return (
     <div
       className={`pt-4 border-t border-gray-200 space-y-4 rounded-xl transition-all ${
@@ -213,6 +221,24 @@ function DeliverySlotPicker({
                   </button>
                 ))}
               </div>
+
+              {isWithinTwoHours && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-2">
+                  <p className="font-semibold leading-relaxed">
+                    Your order is scheduled within 2 hours, so the cancellation refund policy is not applicable. Order <strong>Immediate Delivery</strong> for fastest delivery within time.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeliveryMode('immediate');
+                      setSlotError?.(false);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-[#0f3d2e] text-white font-bold text-[11px] hover:bg-[#134e3b] transition cursor-pointer"
+                  >
+                    Switch to Immediate Delivery
+                  </button>
+                </div>
+              )}
             </div>
           </motion.div>
         )}

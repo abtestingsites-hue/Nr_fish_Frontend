@@ -227,11 +227,10 @@ function Login() {
                   setLoginOtpStep(false);
                   setOtp('');
                 }}
-                className={`py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  state === tab.id
-                    ? 'bg-white text-[#0f3d2e] shadow-xs'
-                    : 'text-gray-500 hover:text-gray-800'
-                }`}
+                className={`py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${state === tab.id
+                  ? 'bg-white text-[#0f3d2e] shadow-xs'
+                  : 'text-gray-500 hover:text-gray-800'
+                  }`}
               >
                 {tab.label}
               </button>
@@ -355,64 +354,25 @@ function Login() {
 
           {/* MANDATORY TERMS & POLICIES ACCEPTANCE (Account Creation Only) */}
           {state === "register" && (
-            <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/75 to-sky-50/60 p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between gap-2 border-b border-emerald-200/70 pb-2">
-                <span className="text-xs font-bold text-[#0f3d2e] flex items-center gap-1.5">
-                  <ShieldCheck size={14} className="text-[#0284c7]" />
-                  Accept All Policies (Required)
-                </span>
-                <button
-                  type="button"
-                  onClick={toggleAllPolicies}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0284c7] hover:text-[#0f3d2e] cursor-pointer"
-                >
-                  <CheckSquare size={12} />
-                  <span>{allPoliciesAccepted ? 'Uncheck All' : 'Accept All'}</span>
-                </button>
-              </div>
-
-              <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+            <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/75 to-sky-50/60 p-3.5">
+              <label className="flex items-start gap-2.5 text-xs text-gray-700 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={acceptTerms}
-                  onChange={(e) => setAcceptTerms(e.target.checked)}
+                  checked={allPoliciesAccepted}
+                  onChange={toggleAllPolicies}
                   className="mt-0.5 accent-[#0f3d2e] cursor-pointer"
                 />
                 <span>
-                  I confirm I am 18+ and accept the NR Fish Market{' '}
+                  I accept all NR Fish Market{' '}
                   <Link
                     to="/terms-and-conditions"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-bold text-[#0284c7] underline"
                   >
-                    Terms & Privacy Policy
+                    Terms &amp; Conditions
                   </Link>
-                  .
-                </span>
-              </label>
-
-              <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={acceptCancellation}
-                  onChange={(e) => setAcceptCancellation(e.target.checked)}
-                  className="mt-0.5 accent-[#0f3d2e] cursor-pointer"
-                />
-                <span>
-                  I accept the <strong>Cancellation Policy</strong>: Scheduled orders cancelled <strong>≥ 6 hrs</strong> before delivery receive <strong>100% refund</strong>; cancelled <strong>before 3 hrs</strong> (3–6 hrs) receive <strong>50% refund</strong>.
-                </span>
-              </label>
-
-              <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={acceptObligations}
-                  onChange={(e) => setAcceptObligations(e.target.checked)}
-                  className="mt-0.5 accent-[#0f3d2e] cursor-pointer"
-                />
-                <span>
-                  I accept <strong>Customer Obligations</strong> (authentic address/details, minor cut weight variance, and lawful usage).
+                  , Cancellation Policy, and Customer Obligations.
                 </span>
               </label>
             </div>
