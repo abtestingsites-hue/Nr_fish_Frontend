@@ -82,7 +82,7 @@ function Footer() {
 
         {/* Logo and Description */}
         <div className="md:w-1/3 text-center md:text-left">
-          <img className="w-28 md:w-32 mx-auto md:mx-0 mb-2 object-contain bg-transparent [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_8px_rgba(255,255,255,0.45))]" src={assets.Logo} alt="NR Seafoods Logo" />
+          <img className="w-28 md:w-32 mx-auto md:mx-0 mb-2 object-contain bg-transparent" src={assets.Logo} alt="NR Seafoods Logo" />
           <p className="leading-relaxed text-sm text-gray-200 max-w-sm">
             Ocean's finest catch & premium cuts delivered straight to your kitchen, fresh every day.
             <span className="block mt-1.5 text-[#42cbf5] font-semibold text-sm">Taste the quality in every bite.</span>

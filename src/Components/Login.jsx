@@ -129,13 +129,14 @@ function Login() {
       const { data } = await axios.post(`/api/user/${state}`, payload);
 
       if (data.success) {
-        if (state === "login" && data.requiresOtp) {
+        if (data.requiresOtp) {
+          setState("login");
           setLoginOtpChannel(data.channel || (email.includes('@') ? 'email' : 'mobile'));
           setLoginOtpDestination(data.destination || email.trim());
           setLoginOtpIdentifier(data.identifier || email.trim());
           setOtp("");
           setLoginOtpStep(true);
-          toast.success(data.message || "Authentication OTP sent");
+          toast.success(data.message || "Enter the 6-digit Authentication OTP sent to your Mail ID");
           return;
         }
 
@@ -169,7 +170,7 @@ function Login() {
             <img
               src={assets.Logo}
               alt="NR Fish Market"
-              className="w-14 h-11 object-contain bg-transparent [filter:drop-shadow(0_0_2px_rgba(255,255,255,0.95))_drop-shadow(0_0_6px_rgba(255,255,255,0.55))]"
+              className="w-14 h-11 object-contain bg-transparent"
             />
             <div>
               <p className="brand-font text-xl text-white leading-none">NR Fish Market</p>

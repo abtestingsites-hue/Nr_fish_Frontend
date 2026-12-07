@@ -194,6 +194,19 @@ function PartnerLogin() {
             });
 
             if (data.success) {
+                if (data.requiresOtp) {
+                    const targetId = data.identifier || email.trim();
+                    setMode('signin');
+                    setSignupStep(1);
+                    setOnboardingToken('');
+                    setOtp('');
+                    setOtpChannel(data.channel || 'email');
+                    setOtpIdentifier(targetId);
+                    setMobile(targetId);
+                    setOtpSent(true);
+                    toast.success(data.message || "Enter the 6-digit OTP sent to your Mail ID to verify & sign in.");
+                    return;
+                }
                 toast.success(data.message || "Delivery Partner Account Created!");
                 localStorage.setItem('dToken', data.token);
                 localStorage.setItem('partnerInfo', JSON.stringify(data.partner));
