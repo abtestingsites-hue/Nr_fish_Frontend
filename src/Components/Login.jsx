@@ -10,7 +10,7 @@ function Login() {
   const { setShowUserLogin, axios, navigate, fetchUser } = useAppContext();
   const location = useLocation();
 
-  const [state, setState] = useState("login"); // login, register, login-otp
+  const [state, setState] = useState("login"); // login | register
   const [name, setName] = useState("");
   const [email, setEmail] = useState(""); // Acts as 'identifier' for login (Email or Mobile)
   const [mobile, setMobile] = useState("");
@@ -22,10 +22,13 @@ function Login() {
   const [acceptObligations, setAcceptObligations] = useState(false);
   const allPoliciesAccepted = acceptTerms && acceptCancellation && acceptObligations;
 
-  // OTP States
+  // Step-2 Authentication OTP States (auto-routed to Email or Mobile based on login input)
+  const [loginOtpStep, setLoginOtpStep] = useState(false);
+  const [loginOtpChannel, setLoginOtpChannel] = useState("email"); // 'email' | 'mobile'
+  const [loginOtpDestination, setLoginOtpDestination] = useState("");
+  const [loginOtpIdentifier, setLoginOtpIdentifier] = useState("");
   const [otp, setOtp] = useState("");
-  const [isOtpSent, setIsOtpSent] = useState(false);
-  const [otpMobile, setOtpMobile] = useState("");
+  const [resendingOtp, setResendingOtp] = useState(false);
 
   const toggleAllPolicies = () => {
     const next = !allPoliciesAccepted;
@@ -35,13 +38,10 @@ function Login() {
   };
 
   async function handleGoogleLogin(credential) {
-    if (state === 'register' && !allPoliciesAccepted) {
-      return toast.error("Please accept all Terms, Cancellation Policy, and Customer Obligations first.");
-    }
     try {
       const { data } = await axios.post('/api/user/google-login', {
         credential,
-        ...(state === 'register' ? { acceptedPolicies: allPoliciesAccepted } : {}),
+        acceptedPolicies: true,
       });
       if (data.success) {
         await fetchUser();
@@ -60,38 +60,52 @@ function Login() {
     }
   }
 
+  async function handleResendLoginOtp() {
+    const targetIdentifier = loginOtpIdentifier || email.trim();
+    if (!targetIdentifier || resendingOtp) return;
+    try {
+      setResendingOtp(true);
+      const { data } = await axios.post('/api/user/login-otp-init', { identifier: targetIdentifier });
+      if (data.success) {
+        setLoginOtpChannel(data.channel || (targetIdentifier.includes('@') ? 'email' : 'mobile'));
+        setLoginOtpDestination(data.destination || targetIdentifier);
+        setLoginOtpIdentifier(data.identifier || targetIdentifier);
+        toast.success(data.message || 'New OTP sent');
+      } else {
+        toast.error(data.message || 'Failed to resend OTP');
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message || 'Failed to resend OTP');
+    } finally {
+      setResendingOtp(false);
+    }
+  }
+
   async function onSubmitHandler(event) {
     try {
       event.preventDefault();
 
-      // --- LOGIN WITH OTP FLOW ---
-      if (state === "login-otp") {
-        if (!isOtpSent) {
-          if (otpMobile.length !== 10) {
-            toast.error("Please enter a valid 10-digit mobile number");
-            return;
-          }
-          const { data } = await axios.post('/api/user/login-otp-init', { mobile: otpMobile });
-          if (data.success) {
-            toast.success(data.message);
-            setIsOtpSent(true);
+      // --- STEP 2 LOGIN OTP VERIFICATION (Email OR Mobile) ---
+      if (state === "login" && loginOtpStep) {
+        if (otp.length !== 6) {
+          toast.error("Please enter the 6-digit authentication OTP");
+          return;
+        }
+        const { data } = await axios.post('/api/user/login-otp-verify', {
+          identifier: loginOtpIdentifier || email.trim(),
+          otp,
+        });
+        if (data.success) {
+          await fetchUser();
+          setShowUserLogin(false);
+          toast.success(data.message || "Login successful");
+          if (location.state?.from) {
+            navigate(location.state.from);
           } else {
-            toast.error(data.message);
+            navigate('/');
           }
         } else {
-          const { data } = await axios.post('/api/user/login-otp-verify', { mobile: otpMobile, otp });
-          if (data.success) {
-            await fetchUser();
-            setShowUserLogin(false);
-            toast.success(data.message);
-            if (location.state?.from) {
-              navigate(location.state.from);
-            } else {
-              navigate('/');
-            }
-          } else {
-            toast.error(data.message);
-          }
+          toast.error(data.message || "OTP verification failed");
         }
         return;
       }
@@ -109,12 +123,22 @@ function Login() {
       }
 
       const payload = state === "login"
-        ? { email, password }
-        : { name, email, mobile, password, acceptedPolicies: allPoliciesAccepted };
+        ? { email: email.trim(), password }
+        : { name, email: email.trim(), mobile, password, acceptedPolicies: allPoliciesAccepted };
 
       const { data } = await axios.post(`/api/user/${state}`, payload);
 
       if (data.success) {
+        if (state === "login" && data.requiresOtp) {
+          setLoginOtpChannel(data.channel || (email.includes('@') ? 'email' : 'mobile'));
+          setLoginOtpDestination(data.destination || email.trim());
+          setLoginOtpIdentifier(data.identifier || email.trim());
+          setOtp("");
+          setLoginOtpStep(true);
+          toast.success(data.message || "Authentication OTP sent");
+          return;
+        }
+
         await fetchUser();
         setShowUserLogin(false);
         toast.success(data.message);
@@ -169,34 +193,38 @@ function Login() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-bold text-gray-900">
-                {state === "login" ? "Welcome Back" : state === "register" ? "Create Customer Account" : "OTP Sign In"}
+                {state === "register"
+                  ? "Create Customer Account"
+                  : loginOtpStep
+                    ? "Verify Authentication OTP"
+                    : "Welcome Back"}
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
-                {state === "login" ? "Sign in to order fresh coastal catch." : state === "register" ? "Customer registration · Accept all policies to register." : "Verify quickly with a 6-digit SMS code."}
+                {state === "register"
+                  ? "Customer registration · Accept all policies to register."
+                  : loginOtpStep
+                    ? `Enter the 6-digit code sent to your ${loginOtpChannel === 'email' ? 'Mail ID' : 'Mobile Number'}.`
+                    : "Sign in to order fresh coastal catch."}
               </p>
             </div>
             <div className="w-10 h-10 rounded-2xl bg-[#42cbf5]/15 text-[#0f3d2e] flex items-center justify-center shrink-0">
-              {state === "login-otp" ? <KeyRound size={20} /> : <User size={20} />}
+              {loginOtpStep ? <KeyRound size={20} /> : <User size={20} />}
             </div>
           </div>
 
           {/* Mode Switch Tabs */}
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-gray-100 border border-gray-200">
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-gray-100 border border-gray-200">
             {[
               { id: 'login', label: 'Sign In' },
               { id: 'register', label: 'Sign Up' },
-              { id: 'login-otp', label: 'Mobile OTP' },
             ].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => {
                   setState(tab.id);
-                  if (tab.id === 'login-otp') {
-                    setIsOtpSent(false);
-                    setOtpMobile('');
-                    setOtp('');
-                  }
+                  setLoginOtpStep(false);
+                  setOtp('');
                 }}
                 className={`py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   state === tab.id
@@ -210,34 +238,13 @@ function Login() {
           </div>
 
           {/* Instant Google Sign-In / Sign-Up Right at Top */}
-          {state !== 'login-otp' && (
-            <div className="space-y-2">
-              {state === 'register' && (
-                <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-gray-800 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={allPoliciesAccepted}
-                    onChange={toggleAllPolicies}
-                    className="accent-[#0f3d2e] cursor-pointer"
-                  />
-                  <span>
-                    I accept all <strong className="text-[#0f3d2e]">NR Fish Market Policies</strong> (required for Google Sign-Up)
-                  </span>
-                </label>
-              )}
-              <GoogleSignInButton
-                onCredential={handleGoogleLogin}
-                disabled={state === 'register' && !allPoliciesAccepted}
-                text={state === 'register' ? 'signup_with' : 'signin_with'}
-                dividerLabel="or use email / mobile below"
-                dividerPosition="bottom"
-                helperText={
-                  state === 'register' && !allPoliciesAccepted
-                    ? 'Tick above (or the 3 policies below) to enable Google Sign-Up.'
-                    : ''
-                }
-              />
-            </div>
+          {!loginOtpStep && (
+            <GoogleSignInButton
+              onCredential={handleGoogleLogin}
+              text={state === 'register' ? 'signup_with' : 'signin_with'}
+              dividerLabel="or use email / mobile below"
+              dividerPosition="bottom"
+            />
           )}
 
           {/* REGISTER FIELDS */}
@@ -263,8 +270,8 @@ function Login() {
             </div>
           )}
 
-          {/* STANDARD LOGIN FIELDS */}
-          {(state === "login" || state === "register") && (
+          {/* STANDARD LOGIN / REGISTER CREDENTIAL FIELDS */}
+          {(state === "register" || (state === "login" && !loginOtpStep)) && (
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
@@ -272,7 +279,7 @@ function Login() {
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input onChange={(e) => setEmail(e.target.value)} value={email} placeholder={state === "login" ? "Enter email or mobile" : "you@example.com"} className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-[#42cbf5] focus:ring-2 focus:ring-[#42cbf5]/25 outline-none text-sm font-medium text-gray-800 transition-all" type={state === "login" ? "text" : "email"} required />
+                  <input onChange={(e) => setEmail(e.target.value)} value={email} placeholder={state === "login" ? "Enter email (OTP via Mail) or mobile (OTP via SMS)" : "you@example.com"} className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-[#42cbf5] focus:ring-2 focus:ring-[#42cbf5]/25 outline-none text-sm font-medium text-gray-800 transition-all" type={state === "login" ? "text" : "email"} required />
                 </div>
               </div>
 
@@ -282,6 +289,65 @@ function Login() {
                   <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input onChange={(e) => setPassword(e.target.value)} value={password} placeholder="••••••••" className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-[#42cbf5] focus:ring-2 focus:ring-[#42cbf5]/25 outline-none text-sm font-medium text-gray-800 transition-all" type="password" required />
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 2 AUTHENTICATION OTP VERIFICATION (Email OR Mobile) */}
+          {state === "login" && loginOtpStep && (
+            <div className="space-y-3.5 animate-fade-in">
+              <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-emerald-50/85 border border-emerald-200 text-xs text-gray-700">
+                <div className="w-7 h-7 rounded-lg bg-[#0f3d2e] text-white flex items-center justify-center shrink-0 mt-0.5">
+                  {loginOtpChannel === 'email' ? <Mail size={14} /> : <Phone size={14} />}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-[#0f3d2e]">
+                    {loginOtpChannel === 'email'
+                      ? 'OTP Sent to Your Mail ID'
+                      : 'OTP Sent to Your Mobile Number'}
+                  </p>
+                  <p className="text-gray-600 truncate mt-0.5">{loginOtpDestination}</p>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                  Enter 6-Digit Authentication OTP
+                </label>
+                <input
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/\D/g, '');
+                    if (val.length <= 6) setOtp(val);
+                  }}
+                  value={otp}
+                  placeholder="000000"
+                  maxLength={6}
+                  className="w-full py-3 rounded-xl border-2 border-gray-200 focus:border-[#42cbf5] bg-gray-50/70 focus:bg-white outline-none text-center text-2xl tracking-[0.4em] font-black font-mono"
+                  type="text"
+                  required
+                  autoFocus
+                />
+              </div>
+
+              <div className="flex items-center justify-between text-xs pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginOtpStep(false);
+                    setOtp('');
+                  }}
+                  className="text-gray-500 hover:text-gray-800 font-semibold cursor-pointer"
+                >
+                  &larr; Change login details
+                </button>
+                <button
+                  type="button"
+                  disabled={resendingOtp}
+                  onClick={handleResendLoginOtp}
+                  className="text-[#0284c7] hover:text-[#0f3d2e] font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {resendingOtp ? 'Sending...' : 'Resend OTP'}
+                </button>
               </div>
             </div>
           )}
@@ -351,65 +417,20 @@ function Login() {
             </div>
           )}
 
-          {/* OTP LOGIN FIELDS */}
-          {state === "login-otp" && (
-            <div className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Mobile Number</label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/\D/g, '');
-                      if (val.length <= 10) setOtpMobile(val);
-                    }}
-                    value={otpMobile}
-                    placeholder="10-digit mobile number"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-[#42cbf5] focus:ring-2 focus:ring-[#42cbf5]/25 outline-none text-sm font-medium text-gray-800 transition-all"
-                    type="text"
-                    required
-                    disabled={isOtpSent}
-                  />
-                </div>
-              </div>
-              {isOtpSent && (
-                <div className="animate-fade-in">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Enter 6-Digit OTP</label>
-                  <input
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/\D/g, '');
-                      if (val.length <= 6) setOtp(val);
-                    }}
-                    value={otp}
-                    placeholder="000000"
-                    className="w-full py-3 rounded-xl border-2 border-gray-200 focus:border-[#42cbf5] bg-gray-50/70 focus:bg-white outline-none text-center text-2xl tracking-[0.4em] font-black font-mono"
-                    type="text"
-                    required
-                  />
-                </div>
-              )}
-            </div>
-          )}
-
           <button
             disabled={state === "register" && !allPoliciesAccepted}
             className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#0f3d2e] to-[#134e3a] hover:from-[#134e3a] hover:to-[#0f3d2e] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-[#0f3d2e]/20 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
           >
-            <span>{state === "register" ? "Create Account" : state === "login-otp" ? (isOtpSent ? "Verify & Sign In" : "Send OTP") : "Sign In"}</span>
+            <span>{state === "register" ? "Create Account" : loginOtpStep ? "Verify & Sign In" : "Sign In"}</span>
             <ArrowRight className="w-4 h-4 text-[#42cbf5]" />
           </button>
 
           {/* TOGGLE LINKS */}
           <div className="pt-3 border-t border-gray-100 text-xs text-center space-y-1.5 text-gray-500">
             {state === "login" ? (
-              <>
-                <p>New to NR Fish Market? <span onClick={() => setState("register")} className="text-[#0284c7] font-bold cursor-pointer hover:underline">Create account</span></p>
-                <p>Prefer quick code? <span onClick={() => { setState("login-otp"); setIsOtpSent(false); setOtpMobile(""); setOtp(""); }} className="text-[#0f3d2e] font-bold cursor-pointer hover:underline">Sign in via OTP</span></p>
-              </>
-            ) : state === "register" ? (
-              <p>Already have an account? <span onClick={() => setState("login")} className="text-[#0284c7] font-bold cursor-pointer hover:underline">Sign in here</span></p>
+              <p>New to NR Fish Market? <span onClick={() => { setState("register"); setLoginOtpStep(false); setOtp(""); }} className="text-[#0284c7] font-bold cursor-pointer hover:underline">Create account</span></p>
             ) : (
-              <p>Back to <span onClick={() => setState("login")} className="text-[#0284c7] font-bold cursor-pointer hover:underline">Password Sign In</span></p>
+              <p>Already have an account? <span onClick={() => { setState("login"); setLoginOtpStep(false); setOtp(""); }} className="text-[#0284c7] font-bold cursor-pointer hover:underline">Sign in here</span></p>
             )}
           </div>
         </div>
