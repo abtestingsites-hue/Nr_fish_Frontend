@@ -63,7 +63,7 @@ function MyOrders() {
   }
 
   return (
-    <div className="pt-28 pb-20 bg-gradient-to-b from-blue-50/30 via-white to-gray-50/40 min-h-screen font-sans">
+    <div className="pt-20 sm:pt-28 pb-12 sm:pb-20 bg-gradient-to-b from-blue-50/30 via-white to-gray-50/40 min-h-screen font-sans">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* HEADER SECTION */}

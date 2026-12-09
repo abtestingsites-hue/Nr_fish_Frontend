@@ -52,7 +52,7 @@ const HeroSection = () => {
     };
 
     return (
-        <section id="hero-section" className="relative min-h-[90vh] w-full overflow-hidden flex items-center">
+        <section id="hero-section" className="relative min-h-[78vh] sm:min-h-[90vh] w-full overflow-hidden flex items-center">
 
             {/* WALLPAPER SLIDESHOW BACKGROUND - TRUE PHYSICAL CAROUSEL TRACK (RIGHT TO LEFT) */}
             <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -92,11 +92,10 @@ const HeroSection = () => {
                         key={idx}
                         onClick={() => setCurrentImageIndex(idx)}
                         aria-label={`Go to slide ${idx + 1}`}
-                        className={`transition-all duration-300 rounded-full cursor-pointer ${
-                            idx === currentImageIndex
-                                ? 'w-8 h-2.5 bg-[#42cbf5] shadow-[0_0_10px_rgba(66,203,245,0.8)]'
-                                : 'w-2.5 h-2.5 bg-white/40 hover:bg-white/80'
-                        }`}
+                        className={`transition-all duration-300 rounded-full cursor-pointer ${idx === currentImageIndex
+                            ? 'w-8 h-2.5 bg-[#42cbf5] shadow-[0_0_10px_rgba(66,203,245,0.8)]'
+                            : 'w-2.5 h-2.5 bg-white/40 hover:bg-white/80'
+                            }`}
                     />
                 ))}
             </div>
