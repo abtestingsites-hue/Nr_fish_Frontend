@@ -77,25 +77,25 @@ function Footer() {
         </svg>
       </div>
 
-      <div className="max-w-[1360px] mx-auto px-6 md:px-12">
-      <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-6 py-6 pt-14 border-b border-white/10 text-white relative z-20">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 md:px-12">
+      <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-4 py-4 pt-6 sm:pt-8 border-b border-white/10 text-white relative z-20">
 
         {/* Logo and Description */}
         <div className="md:w-1/3 text-center md:text-left">
-          <img className="w-28 md:w-32 mx-auto md:mx-0 mb-2 object-contain bg-transparent" src={assets.Logo} alt="NR Seafoods Logo" />
-          <p className="leading-relaxed text-sm text-gray-200 max-w-sm">
+          <img className="w-20 sm:w-24 md:w-28 mx-auto md:mx-0 mb-1.5 object-contain bg-transparent" src={assets.Logo} alt="NR Seafoods Logo" />
+          <p className="leading-snug text-xs sm:text-sm text-gray-200 max-w-sm">
             Ocean's finest catch & premium cuts delivered straight to your kitchen, fresh every day.
-            <span className="block mt-1.5 text-[#42cbf5] font-semibold text-sm">Taste the quality in every bite.</span>
+            <span className="block mt-1 text-[#42cbf5] font-semibold text-xs sm:text-sm">Taste the quality in every bite.</span>
           </p>
         </div>
 
         {/* Footer Links Section */}
-        <div className="flex flex-wrap justify-between w-full md:w-[60%] gap-4 md:gap-6">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap justify-between w-full md:w-[60%] gap-4 md:gap-6">
 
           {/* Quick Links */}
-          <div className="w-1/2 md:w-auto">
-            <h3 className="font-semibold text-base md:text-lg text-[#42cbf5] mb-2.5">Quick Links</h3>
-            <ul className="space-y-2 text-sm leading-relaxed">
+          <div className="md:w-auto">
+            <h3 className="font-semibold text-sm md:text-base text-[#42cbf5] mb-1.5">Quick Links</h3>
+            <ul className="space-y-1 text-xs sm:text-sm leading-snug">
               {[{ name: 'Home', path: '/' }, { name: 'Best Sellers', path: '/best-sellers' }, { name: 'Offers & Deals', path: '/offers' }, { name: 'Fish Market Guide', path: '/fish-market-guide' }, { name: 'Terms & Conditions', path: '/terms-and-conditions' }, { name: 'FAQs', path: '/faqs' }].map((link) => (
                 <li key={link.name}>
                   <button
@@ -111,8 +111,8 @@ function Footer() {
           </div>
 
           {/* Need help? */}
-          <div className="w-1/2 md:w-auto">
-            <h3 className="font-semibold text-base md:text-lg text-[#42cbf5] mb-2.5">Support</h3>
+          <div className="md:w-auto">
+            <h3 className="font-semibold text-sm md:text-base text-[#42cbf5] mb-1.5">Support</h3>
             <ul className="space-y-2 text-sm leading-relaxed text-gray-200">
               <li><button onClick={() => navigate('/delivery-information')} className="hover:text-[#42cbf5] hover:translate-x-1 transition-all duration-300 w-full text-left font-medium cursor-pointer">Delivery Info</button></li>
               <li><button onClick={() => setActiveModal('refund')} className="hover:text-[#42cbf5] hover:translate-x-1 transition-all duration-300 w-full text-left font-medium cursor-pointer">Return & Refund</button></li>
