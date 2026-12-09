@@ -5,7 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   Package, LayoutGrid, Map, Receipt, ClipboardList, Percent, Ticket,
-  LogOut, Truck, Menu, X, Bell, ExternalLink
+  LogOut, Truck, Menu, X, Bell, ExternalLink, FileText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -23,6 +23,7 @@ function SellerLayout() {
     { name: "Offers & Deals", path: "/seller/offers", icon: Percent },
     { name: "Coupons", path: "/seller/coupons", icon: Ticket },
     { name: "Delivery Partners", path: "/seller/delivery-partners", icon: Truck },
+    { name: "Sales Reports", path: "/seller/sales-reports", icon: FileText },
   ];
 
   const activeTitle = (() => {

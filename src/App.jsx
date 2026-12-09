@@ -46,6 +46,7 @@ import CouponsAdmin from './Pages/seller/Coupons';
 import Payments from './Pages/Admin/Payments';
 import DeliveryPartners from './Pages/seller/DeliveryPartners';
 import SellerBillings from './Pages/seller/SellerBillings';
+import SalesReports from './Pages/seller/SalesReports';
 import BillingLogin from './Pages/Billing/BillingLogin';
 // Pages are already imported above, ensuring no duplicates
 
@@ -179,6 +180,7 @@ function App() {
               <Route path="payments" element={<Payments />} />
               <Route path="delivery-partners" element={<DeliveryPartners />} />
               <Route path="billing" element={<SellerBillings />} />
+              <Route path="sales-reports" element={<SalesReports />} />
             </Route>
 
             {/* Separate Billing Module Routes */}
