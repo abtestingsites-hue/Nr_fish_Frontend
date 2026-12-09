@@ -54,6 +54,9 @@ import ScrollToTop from './Components/ScrollToTop';
 import CartPackAnimation from './Components/CartPackAnimation';
 import ChatWidget from './Components/ChatWidget';
 import DeliveryPopupNotification from './Components/DeliveryPopupNotification';
+import InstallPrompt from './Components/pwa/InstallPrompt';
+import OfflineIndicator from './Components/pwa/OfflineIndicator';
+import UpdatePrompt from './Components/pwa/UpdatePrompt';
 
 // Delivery Pages
 import PartnerLogin from './Pages/delivery/PartnerLogin';
@@ -124,6 +127,9 @@ function App() {
         {!isAdminPath && <Navbar />}
         {showUserLogin && <Login />}
         <Toaster />
+        <OfflineIndicator />
+        <UpdatePrompt />
+        <InstallPrompt />
         {!isAdminPath && (
           <>
             <CartPackAnimation
