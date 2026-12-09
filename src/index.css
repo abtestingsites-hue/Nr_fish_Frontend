@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@supports (padding: max(0px)) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
 /* 1. Register BeautyMountains Font (A-Z & a-z; digits/spaces/punctuation use Outfit for clean legibility) */
 @font-face {
   font-family: 'BeautyMountains';
